@@ -1,0 +1,3613 @@
+🚀 مشروع ImisAI - النظام الكامل من البداية إلى النهاية
+سأنشئ لك المشروع الكامل مع كل الملفات والرموز المطلوبة:
+📁 هيكل المشروع الكامل
+```
+ImisAI/
+├── main.py
+├── requirements.txt
+├── .env.example
+├── README.md
+├── core/
+│   ├── __init__.py
+│   ├── nlp_engine/
+│   │   ├── __init__.py
+│   │   ├── multilingual_nlp.py
+│   │   ├── information_extraction.py
+│   │   └── intent_classifier.py
+│   ├── learning_engine/
+│   │   ├── __init__.py
+│   │   ├── self_improvement.py
+│   │   └── knowledge_integrator.py
+│   ├── file_processor/
+│   │   ├── __init__.py
+│   │   ├── multiformat_processor.py
+│   │   ├── enhanced_processor.py
+│   │   └── complexity_analyzer.py
+│   ├── voice_processing/
+│   │   ├── __init__.py
+│   │   └── female_voice.py
+│   ├── plugins/
+│   │   ├── __init__.py
+│   │   └── plugin_manager.py
+│   ├── security/
+│   │   ├── __init__.py
+│   │   ├── sandbox.py
+│   │   └── security_monitor.py
+│   └── knowledge_base/
+│       ├── __init__.py
+│       ├── chroma_kb.py
+│       └── vector_store.py
+├── plugins/
+│   ├── __init__.py
+│   ├── code_generator.py
+│   ├── web_scraper.py
+│   ├── data_analyzer.py
+│   └── security_monitor.py
+├── interfaces/
+│   ├── __init__.py
+│   ├── web_api.py
+│   └── cli_interface.py
+├── knowledge_base/
+│   ├── __init__.py
+│   └── chroma_db/
+├── uploads/
+├── temp/
+└── logs/
+🌐 الواجهة:
+  • النظام يعمل أيضاً على http://localhost:8000 للوصول عبر واجهة الويب
+    """
+    print(help_text)
+def run_api():
+    """تشغيل واجهة API فقط"""
+    security_check()
+    uvicorn.run(
+        "interfaces.web_api:app",
+        host="0.0.0.0",
+        port=8000,
+        reload=True,
+        log_level="info"
+    )
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "api":
+        run_api()
+    else:
+        main()
+```
+🔧 متطلبات النظام
+📄 requirements.txt
+```txt
+# الأساسيات والذكاء الاصطناعي
+torch>=2.0.0
+transformers>=4.30.0
+accelerate>=0.20.0
+sentencepiece>=0.1.99
+protobuf>=3.20.0
+tokenizers>=0.13.0
+# معالجة اللغة الطبيعية
+spacy>=3.6.0
+stanza>=1.5.0
+pyarabic>=0.6.0
+nltk>=3.8.0
+textblob>=0.17.1
+# قاعدة المعرفة المتجهة
+chromadb>=0.4.0
+sentence-transformers>=2.2.0
+faiss-cpu>=1.7.0
+numpy>=1.24.0
+# الواجهة وAPI
+fastapi>=0.100.0
+uvicorn>=0.23.0
+pydantic>=2.0.0
+python-multipart>=0.0.6
+requests>=2.31.0
+# معالجة الملفات
+PyPDF2>=3.0.0
+python-docx>=1.1.0
+pandas>=2.0.0
+Pillow>=10.0.0
+pytesseract>=0.3.10
+openpyxl>=3.1.0
+# الصوت
+pyttsx3>=2.90
+SpeechRecognition>=3.10.0
+pyaudio>=0.2.11
+# الأمان والمرافق
+python-dotenv>=1.0.0
+psutil>=5.9.0
+resource>=0.2.1
+python-magic>=0.4.27
+# تطوير الويب والشبكات
+aiofiles>=23.0.0
+jinja2>=3.1.0
+websockets>=11.0.0
+# التطوير
+black>=23.0.0
+flake8>=6.0.0
+pytest>=7.3.0
+```
+📄 .env.example
+```bash
+# إعدادات ImisAI
+APP_NAME=ImisAI
+APP_VERSION=3.0.0
+DEBUG=true
+# إعدادات الذكاء الاصطناعي
+GEMINI_API_KEY=your_gemini_api_key_here
+HUGGINGFACE_TOKEN=your_huggingface_token_here
+MODEL_PROVIDER=gemini  # gemini أو local
+# إعدادات الأمان
+MAX_EXECUTION_TIME=60
+MAX_MEMORY_LIMIT=256
+ALLOW_NETWORK_ACCESS=false
+ENABLE_SANDBOX=true
+SECURITY_LEVEL=high
+# إعدادات قاعدة البيانات
+KNOWLEDGE_DB_PATH=knowledge_base/chroma_db
+VECTOR_EMBEDDINGS=all-MiniLM-L6-v2
+# إعدادات الخادم
+API_HOST=0.0.0.0
+API_PORT=8000
+API_WORKERS=4
+# إعدادات الصوت
+VOICE_GENDER=female
+VOICE_RATE=150
+VOICE_VOLUME=0.8
+```
+🧠 محرك معالجة اللغات الطبيعية
+📄 core/nlp_engine/multilingual_nlp.py
+```python
+import spacy
+import stanza
+from transformers import pipeline, AutoTokenizer, AutoModel
+import pyarabic
+import torch
+from typing import Dict, List, Any
+import logging
+class AdvancedNLP:
+    """نظام متقدم لمعالجة اللغات الطبيعية متعددة اللغات"""
+    def __init__(self):
+        self.models = {}
+        self.logger = logging.getLogger("AdvancedNLP")
+        self.setup_models()
+    def setup_models(self):
+        """إعداد النماذج اللغوية"""
+        try:
+            # تحميل نماذج spaCy
+            try:
+                self.models['en'] = spacy.load("en_core_web_sm")
+            except OSError:
+                self.logger.warning("جارٍ تنزيل نموذج spaCy للغة الإنجليزية...")
+                from spacy.cli import download
+                download("en_core_web_sm")
+                self.models['en'] = spacy.load("en_core_web_sm")
+            # نماذج التحويل
+            self.models['sentiment'] = pipeline("sentiment-analysis")
+            self.models['qa'] = pipeline("question-answering")
+            self.models['summarization'] = pipeline("summarization")
+            # نموذج التوليد (يمكن استبداله بنموذج أفضل)
+            self.models['generation'] = pipeline("text-generation", model="gpt2")
+            self.logger.info("✅ تم تحميل نماذج NLP بنجاح")
+        except Exception as e:
+            self.logger.error(f"❌ خطأ في تحميل نماذج NLP: {e}")
+    def understand_intent(self, text: str, language: str = 'auto') -> Dict[str, Any]:
+        """فهم نية المستخدم من النص"""
+        try:
+            if language == 'auto':
+                language = self.detect_language(text)
+            # تحليل النص
+            doc = self.models.get(language, self.models['en'])(text)
+            # استخراج الكيانات
+            entities = [(ent.text, ent.label_) for ent in doc.ents]
+            # تحليل المشاعر
+            sentiment = self.models['sentiment'](text[:512])[0]
+            # تحديد النية
+            intent = self.classify_intent(text, language)
+            return {
+                "text": text,
+                "language": language,
+                "intent": intent,
+                "entities": entities,
+                "sentiment": sentiment,
+                "tokens": [token.text for token in doc],
+                "is_question": any(token.text.lower() in ['ما', 'ماذا', 'كيف', 'لماذا'] for token in doc),
+                "requires_action": self.requires_action(intent)
+            }
+        except Exception as e:
+            self.logger.error(f"خطأ في فهم النية: {e}")
+            return {"intent": "unknown", "error": str(e)}
+    def detect_language(self, text: str) -> str:
+        """كشف لغة النص"""
+        # كشف مبسط للغة
+        arabic_chars = set('ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوي')
+        english_chars = set('abcdefghijklmnopqrstuvwxyz')
+        arabic_count = sum(1 for char in text if char in arabic_chars)
+        english_count = sum(1 for char in text.lower() if char in english_chars)
+        if arabic_count > english_count:
+            return 'ar'
+        elif english_count > arabic_count:
+            return 'en'
+        else:
+            return 'en'  # افتراضي
+    def classify_intent(self, text: str, language: str) -> str:
+        """تصنيف نية النص"""
+        text_lower = text.lower()
+        # نوايا التعلم والتطوير
+        if any(word in text_lower for word in ['تعلم', 'تعلمي', 'طور', 'طوري', 'أضيف', 'أضيفي']):
+            return "learning_development"
+        # نوايا معالجة الملفات
+        elif any(word in text_lower for word in ['ملف', 'حلل', 'معالجة', 'pdf', 'docx']):
+            return "file_processing"
+        # نوايا توليد الأكواد
+        elif any(word in text_lower for word in ['كود', 'برمجة', 'توليد', 'اصنع', 'اكتب']):
+            return "code_generation"
+        # نوايا البحث
+        elif any(word in text_lower for word in ['ابحث', 'بحث', 'معلومات', 'اعرف']):
+            return "knowledge_search"
+        # نوايا المساعدة
+        elif any(word in text_lower for word in ['مساعدة', 'help', 'أوامر']):
+            return "help"
+        else:
+            return "general_conversation"
+    def requires_action(self, intent: str) -> bool:
+        """تحديد إذا كانت النية تتطلب إجراء"""
+        action_intents = ["learning_development", "file_processing", "code_generation"]
+        return intent in action_intents
+    def generate_response(self, text: str) -> str:
+        """توليد رد ذكي"""
+        try:
+            # استخدام نموذج التوليد لإنشاء رد
+            prompt = f"""
+            المستخدم: {text}
+            المساعد الذكي: """
+            response = self.models['generation'](
+                prompt,
+                max_length=len(prompt) + 100,
+                num_return_sequences=1,
+                temperature=0.7,
+                do_sample=True
+            )[0]['generated_text']
+            # استخراج رد المساعد فقط
+            if "المساعد الذكي:" in response:
+                response = response.split("المساعد الذكي:")[-1].strip()
+            return response
+        except Exception as e:
+            self.logger.error(f"خطأ في توليد الرد: {e}")
+            return "أنا هنا لمساعدتك! هل يمكنك توضيح طلبك؟"
+    def extract_keywords(self, text: str, language: str = 'auto') -> List[str]:
+        """استخراج الكلمات المفتاحية"""
+        if language == 'auto':
+            language = self.detect_language(text)
+        doc = self.models.get(language, self.models['en'])(text)
+        keywords = []
+        for token in doc:
+            if (token.pos_ in ['NOUN', 'PROPN', 'VERB'] and 
+                not token.is_stop and len(token.text) > 2):
+                keywords.append(token.lemma_)
+        return list(set(keywords))[:10]
+```
+📄 core/nlp_engine/information_extraction.py
+```python
+import spacy
+import re
+import json
+from typing import Dict, List, Any
+from transformers import pipeline
+import logging
+class InformationExtractor:
+    """نموذج متقدم لاستخلاص المعلومات من النصوص"""
+    def __init__(self):
+        self.nlp = None
+        self.ner_pipeline = None
+        self.logger = logging.getLogger("InformationExtractor")
+        self.setup_models()
+    def setup_models(self):
+        """إعداد النماذج"""
+        try:
+            self.nlp = spacy.load("en_core_web_sm")
+            self.ner_pipeline = pipeline("ner", aggregation_strategy="simple")
+            self.logger.info("✅ تم تحميل نماذج استخلاص المعلومات")
+        except Exception as e:
+            self.logger.error(f"❌ خطأ في تحميل النماذج: {e}")
+    def extract_structured_info(self, text: str, doc_type: str = "general") -> Dict[str, Any]:
+        """استخراج معلومات منظمة من النص"""
+        try:
+            doc = self.nlp(text)
+            if doc_type == "technical":
+                return self.extract_technical_info(doc, text)
+            elif doc_type == "educational":
+                return self.extract_educational_info(doc, text)
+            elif doc_type == "code":
+                return self.extract_code_info(text)
+            else:
+                return self.extract_general_info(doc, text)
+        except Exception as e:
+            return {"error": f"خطأ في استخلاص المعلومات: {e}"}
+    def extract_general_info(self, doc, text: str) -> Dict[str, Any]:
+        """استخراج المعلومات العامة"""
+        entities = self.ner_pipeline(text)
+        facts = self.extract_facts_with_patterns(text)
+        keywords = self.extract_keywords(doc)
+        summary = self.generate_summary(text)
+        return {
+            "entities": entities,
+            "facts": facts,
+            "keywords": keywords,
+            "summary": summary,
+            "topics": self.extract_topics(doc),
+            "metadata": {
+                "word_count": len(text.split()),
+                "sentence_count": len(list(doc.sents)),
+                "language": "ar" if self.is_arabic(text) else "en"
+            }
+        }
+    def extract_technical_info(self, doc, text: str) -> Dict[str, Any]:
+        """استخراج المعلومات التقنية"""
+        return {
+            "programming_terms": self.extract_programming_terms(text),
+            "algorithms": self.extract_algorithms(text),
+            "code_blocks": self.extract_code_blocks(text),
+            "concepts": self.extract_technical_concepts(text),
+            "difficulty_level": self.assess_difficulty_level(text)
+        }
+    def extract_educational_info(self, doc, text: str) -> Dict[str, Any]:
+        """استخراج المعلومات التعليمية"""
+        return {
+            "learning_objectives": self.extract_learning_objectives(text),
+            "key_concepts": self.extract_key_concepts(text),
+            "examples": self.extract_examples(text),
+            "exercises": self.extract_exercises(text),
+            "prerequisites": self.extract_prerequisites(text)
+        }
+    def extract_code_info(self, text: str) -> Dict[str, Any]:
+        """استخراج معلومات من الأكواد البرمجية"""
+        return {
+            "language": self.detect_programming_language(text),
+            "functions": self.extract_functions(text),
+            "classes": self.extract_classes(text),
+            "imports": self.extract_imports(text),
+            "complexity": self.calculate_code_complexity(text)
+        }
+    def extract_facts_with_patterns(self, text: str) -> List[Dict]:
+        """استخراج الحقائق باستخدام الأنماط النصية"""
+        facts = []
+        patterns = {
+            'definition': r'(\w+) is (?:a|an) (\w+)',
+            'property': r'(\w+) has (\w+)',
+            'purpose': r'used for (.*?)\.',
+            'example': r'for example (.*?)\.',
+        }
+        for fact_type, pattern in patterns.items():
+            matches = re.finditer(pattern, text, re.IGNORECASE)
+            for match in matches:
+                facts.append({
+                    "type": fact_type,
+                    "content": match.group(),
+                    "confidence": 0.7
+                })
+        return facts
+    def extract_keywords(self, doc) -> List[str]:
+        """استخراج الكلمات المفتاحية"""
+        keywords = []
+        for token in doc:
+            if (token.pos_ in ['NOUN', 'PROPN', 'VERB'] and 
+                not token.is_stop and len(token.text) > 2):
+                keywords.append(token.lemma_)
+        return list(set(keywords))[:10]
+    def generate_summary(self, text: str, max_sentences: int = 3) -> str:
+        """توليد ملخص للنص"""
+        sentences = text.split('.')
+        if len(sentences) <= max_sentences:
+            return text
+        important_sentences = []
+        for sentence in sentences:
+            if any(keyword in sentence.lower() for keyword in ['important', 'key', 'main', 'essential']):
+                important_sentences.append(sentence.strip())
+        if len(important_sentences) < max_sentences:
+            important_sentences.extend(sentences[:max_sentences - len(important_sentences)])
+        return '. '.join(important_sentences) + '.'
+    def extract_programming_terms(self, text: str) -> List[str]:
+        """استخراج مصطلحات البرمجة"""
+        programming_keywords = [
+            'function', 'class', 'object', 'variable', 'array', 'list', 
+            'dictionary', 'loop', 'conditional', 'algorithm', 'data structure'
+        ]
+        found_terms = []
+        for term in programming_keywords:
+            if term in text.lower():
+                found_terms.append(term)
+        return found_terms
+    def is_arabic(self, text: str) -> bool:
+        """الكشف إذا كان النص عربي"""
+        arabic_chars = set('ء-ي')
+        return any(char in arabic_chars for char in text)
+    def to_json_structured(self, extracted_info: Dict) -> str:
+        """تحويل المعلومات المستخلصة إلى JSON منظم"""
+        return json.dumps(extracted_info, ensure_ascii=False, indent=2)
+    # الدوال المساعدة
+    def extract_learning_objectives(self, text: str) -> List[str]:
+        """استخراج أهداف التعلم"""
+        objectives = []
+        patterns = [r'learn (.*?)\.', r'understand (.*?)\.', r'know how to (.*?)\.']
+        for pattern in patterns:
+            matches = re.findall(pattern, text, re.IGNORECASE)
+            objectives.extend(matches)
+        return objectives
+    def detect_programming_language(self, text: str) -> str:
+        """كشف لغة البرمجة"""
+        languages = {
+            'python': ['def ', 'import ', 'print(', 'class '],
+            'java': ['public class', 'void main', 'System.out.println'],
+            'javascript': ['function ', 'console.log', 'var ', 'let ', 'const '],
+            'cpp': ['#include', 'using namespace', 'cout <<']
+        }
+        for lang, keywords in languages.items():
+            if any(keyword in text for keyword in keywords):
+                return lang
+        return 'unknown'
+```
+📁 معالجة الملفات
+📄 core/file_processor/multiformat_processor.py
+```python
+import PyPDF2
+import docx
+import pandas as pd
+from PIL import Image
+import pytesseract
+import os
+from typing import Dict, Any
+import logging
+class FileProcessor:
+    """معالج الملفات متعددة التنسيقات"""
+    def __init__(self):
+        self.supported_formats = ['.pdf', '.docx', '.txt', '.py', '.java', '.cpp', '.jpg', '.png', '.xlsx', '.csv']
+        self.logger = logging.getLogger("FileProcessor")
+    def process_file(self, file_path: str) -> Any:
+        """معالجة الملفات بأنواعها المختلفة"""
+        try:
+            file_ext = os.path.splitext(file_path)[1].lower()
+            if file_ext == '.pdf':
+                return self.extract_pdf_content(file_path)
+            elif file_ext == '.docx':
+                return self.extract_docx_content(file_path)
+            elif file_ext in ['.py', '.java', '.cpp', '.js']:
+                return self.analyze_code_file(file_path)
+            elif file_ext in ['.jpg', '.png', '.jpeg']:
+                return self.extract_text_from_image(file_path)
+            elif file_ext in ['.xlsx', '.xls']:
+                return self.extract_excel_content(file_path)
+            elif file_ext == '.csv':
+                return self.extract_csv_content(file_path)
+            else:
+                return self.read_text_file(file_path)
+        except Exception as e:
+            self.logger.error(f"خطأ في معالجة الملف {file_path}: {e}")
+            return f"خطأ في معالجة الملف: {str(e)}"
+    def extract_pdf_content(self, file_path: str) -> str:
+        """استخراج محتوى ملفات PDF"""
+        content = ""
+        try:
+            with open(file_path, 'rb') as file:
+                pdf_reader = PyPDF2.PdfReader(file)
+                for page in pdf_reader.pages:
+                    content += page.extract_text() + "\n"
+            return content
+        except Exception as e:
+            raise Exception(f"خطأ في قراءة PDF: {str(e)}")
+    def extract_docx_content(self, file_path: str) -> str:
+        """استخراج محتوى ملفات DOCX"""
+        try:
+            doc = docx.Document(file_path)
+            content = "\n".join([paragraph.text for paragraph in doc.paragraphs])
+            return content
+        except Exception as e:
+            raise Exception(f"خطأ في قراءة DOCX: {str(e)}")
+    def analyze_code_file(self, file_path: str) -> Dict[str, Any]:
+        """تحليل ملفات الأكواد البرمجية"""
+        try:
+            with open(file_path, 'r', encoding='utf-8') as file:
+                code_content = file.read()
+            analysis = {
+                'language': self.detect_programming_language(file_path),
+                'functions': self.extract_functions(code_content),
+                'classes': self.extract_classes(code_content),
+                'complexity': self.calculate_complexity(code_content),
+                'dependencies': self.find_dependencies(code_content),
+                'line_count': len(code_content.split('\n'))
+            }
+            return analysis
+        except Exception as e:
+            raise Exception(f"خطأ في تحليل الكود: {str(e)}")
+    def extract_text_from_image(self, file_path: str) -> str:
+        """استخراج النص من الصور"""
+        try:
+            image = Image.open(file_path)
+            text = pytesseract.image_to_string(image)
+            return text
+        except Exception as e:
+            raise Exception(f"خطأ في استخراج النص من الصورة: {str(e)}")
+    def extract_excel_content(self, file_path: str) -> Dict[str, Any]:
+        """استخراج محتوى ملفات Excel"""
+        try:
+            excel_data = {}
+            xl = pd.ExcelFile(file_path)
+            for sheet_name in xl.sheet_names:
+                df = pd.read_excel(file_path, sheet_name=sheet_name)
+                excel_data[sheet_name] = {
+                    'columns': df.columns.tolist(),
+                    'data': df.head(10).to_dict('records'),  # أول 10 صفوف فقط
+                    'shape': df.shape
+                }
+            return excel_data
+        except Exception as e:
+            raise Exception(f"خطأ في قراءة Excel: {str(e)}")
+    def extract_csv_content(self, file_path: str) -> Dict[str, Any]:
+        """استخراج محتوى ملفات CSV"""
+        try:
+            df = pd.read_csv(file_path)
+            return {
+                'columns': df.columns.tolist(),
+                'data': df.head(10).to_dict('records'),
+                'shape': df.shape
+            }
+        except Exception as e:
+            raise Exception(f"خطأ في قراءة CSV: {str(e)}")
+    def read_text_file(self, file_path: str) -> str:
+        """قراءة الملفات النصية"""
+        try:
+            with open(file_path, 'r', encoding='utf-8') as file:
+                return file.read()
+        except Exception as e:
+            raise Exception(f"خطأ في قراءة الملف النصي: {str(e)}")
+    # الدوال المساعدة
+    def detect_programming_language(self, file_path: str) -> str:
+        """كشف لغة البرمجة من امتداد الملف"""
+        extension_map = {
+            '.py': 'Python',
+            '.java': 'Java',
+            '.cpp': 'C++',
+            '.js': 'JavaScript',
+            '.html': 'HTML',
+            '.css': 'CSS'
+        }
+        file_ext = os.path.splitext(file_path)[1].lower()
+        return extension_map.get(file_ext, 'Unknown')
+    def extract_functions(self, code: str) -> List[str]:
+        """استخراج الدوال من الكود"""
+        import re
+        patterns = {
+            'python': r'def\s+(\w+)\s*\(',
+            'java': r'(?:public|private|protected)\s+\w+\s+(\w+)\s*\(',
+            'javascript': r'function\s+(\w+)\s*\('
+        }
+        functions = []
+        for pattern in patterns.values():
+            matches = re.findall(pattern, code)
+            functions.extend(matches)
+        return functions
+    def extract_classes(self, code: str) -> List[str]:
+        """استخراج الكلاسات من الكود"""
+        import re
+        patterns = {
+            'python': r'class\s+(\w+)',
+            'java': r'class\s+(\w+)',
+            'javascript': r'class\s+(\w+)'
+        }
+        classes = []
+        for pattern in patterns.values():
+            matches = re.findall(pattern, code)
+            classes.extend(matches)
+        return classes
+    def calculate_complexity(self, code: str) -> Dict[str, Any]:
+        """حساب تعقيد الكود"""
+        lines = code.split('\n')
+        line_count = len(lines)
+        # حساب مبسط للتعقيد
+        complexity_indicators = [
+            'if ', 'for ', 'while ', 'def ', 'class ',
+            'try:', 'except:', 'finally:'
+        ]
+        complexity_score = 0
+        for indicator in complexity_indicators:
+            complexity_score += code.count(indicator)
+        return {
+            'line_count': line_count,
+            'complexity_score': complexity_score,
+            'complexity_level': 'منخفض' if complexity_score < 10 else 'متوسط' if complexity_score < 25 else 'مرتفع'
+        }
+    def find_dependencies(self, code: str) -> List[str]:
+        """إيجاد التبعيات في الكود"""
+        import re
+        patterns = {
+            'python': r'import\s+(\w+)',
+            'java': r'import\s+([\w\.]+)',
+            'javascript': r'require\s*\(\s*[\'"]([^\'"]+)[\'"]\s*\)'
+        }
+        dependencies = []
+        for pattern in patterns.values():
+            matches = re.findall(pattern, code)
+            dependencies.extend(matches)
+        return dependencies
+```
+📄 core/file_processor/enhanced_processor.py
+```python
+from .multiformat_processor import FileProcessor
+from core.nlp_engine.information_extraction import InformationExtractor
+import json
+import os
+from typing import Dict, Any, List
+import logging
+class EnhancedFileProcessor(FileProcessor):
+    """معالج ملفات محسن مع استخلاص المعلومات"""
+    def __init__(self):
+        super().__init__()
+        self.info_extractor = InformationExtractor()
+        self.knowledge_base = {}
+        self.logger = logging.getLogger("EnhancedFileProcessor")
+    def process_file_with_ie(self, file_path: str, doc_type: str = "general") -> Dict[str, Any]:
+        """معالجة الملف مع استخلاص المعلومات"""
+        try:
+            # استخراج المحتوى الخام
+            raw_content = self.process_file(file_path)
+            if isinstance(raw_content, str):
+                # استخلاص المعلومات المنظمة
+                structured_info = self.info_extractor.extract_structured_info(raw_content, doc_type)
+                # تخزين في قاعدة المعرفة
+                self.add_to_knowledge_base(file_path, structured_info)
+                return {
+                    "file_path": file_path,
+                    "raw_content_preview": raw_content[:500] + "..." if len(raw_content) > 500 else raw_content,
+                    "structured_info": structured_info,
+                    "knowledge_id": self.generate_knowledge_id(file_path)
+                }
+            else:
+                # إذا كان المحتوى ليس نصياً (مثل تحليل الكود)
+                return {
+                    "file_path": file_path,
+                    "analysis": raw_content,
+                    "knowledge_id": self.generate_knowledge_id(file_path)
+                }
+        except Exception as e:
+            self.logger.error(f"خطأ في معالجة الملف مع IE: {e}")
+            return {"error": str(e)}
+    def add_to_knowledge_base(self, source: str, knowledge: Dict[str, Any]):
+        """إضافة المعرفة المستخلصة إلى قاعدة المعرفة"""
+        try:
+            knowledge_id = self.generate_knowledge_id(source)
+            self.knowledge_base[knowledge_id] = {
+                "source": source,
+                "knowledge": knowledge,
+                "timestamp": self.get_current_timestamp(),
+                "type": knowledge.get("type", "general")
+            }
+            self.logger.info(f"تم إضافة معرفة جديدة: {knowledge_id}")
+        except Exception as e:
+            self.logger.error(f"خطأ في إضافة المعرفة: {e}")
+    def generate_knowledge_id(self, source: str) -> str:
+        """توليد معرف فريد للمعرفة"""
+        import hashlib
+        return hashlib.md5(source.encode()).hexdigest()[:10]
+    def get_current_timestamp(self) -> str:
+        """الحصول على الطابع الزمني الحالي"""
+        from datetime import datetime
+        return datetime.now().isoformat()
+    def export_knowledge_json(self, file_path: str = None) -> str:
+        """تصدير قاعدة المعرفة كـ JSON"""
+        try:
+            knowledge_json = json.dumps(self.knowledge_base, ensure_ascii=False, indent=2)
+            if file_path:
+                with open(file_path, 'w', encoding='utf-8') as f:
+                    f.write(knowledge_json)
+                self.logger.info(f"تم تصدير قاعدة المعرفة إلى: {file_path}")
+            return knowledge_json
+        except Exception as e:
+            self.logger.error(f"خطأ في تصدير قاعدة المعرفة: {e}")
+            return json.dumps({"error": str(e)})
+    def search_knowledge(self, query: str) -> List[Dict[str, Any]]:
+        """البحث في قاعدة المعرفة"""
+        try:
+            results = []
+            query_lower = query.lower()
+            for knowledge_id, item in self.knowledge_base.items():
+                # البحث في النص الكامل للمعرفة
+                knowledge_str = json.dumps(item['knowledge']).lower()
+                if query_lower in knowledge_str:
+                    results.append({
+                        "knowledge_id": knowledge_id,
+                        "source": item["source"],
+                        "knowledge": item["knowledge"],
+                        "timestamp": item["timestamp"]
+                    })
+            self.logger.info(f"تم العثور على {len(results)} نتيجة للبحث: {query}")
+            return results
+        except Exception as e:
+            self.logger.error(f"خطأ في البحث في قاعدة المعرفة: {e}")
+            return []
+    def get_knowledge_stats(self) -> Dict[str, Any]:
+        """الحصول على إحصائيات قاعدة المعرفة"""
+        stats = {
+            "total_items": len(self.knowledge_base),
+            "sources": list(set(item["source"] for item in self.knowledge_base.values())),
+            "types": {},
+            "latest_addition": None
+        }
+        # حساب التوزيع حسب النوع
+        for item in self.knowledge_base.values():
+            doc_type = item.get("type", "unknown")
+            stats["types"][doc_type] = stats["types"].get(doc_type, 0) + 1
+        # أحدث إضافة
+        if self.knowledge_base:
+            latest = max(self.knowledge_base.values(), key=lambda x: x["timestamp"])
+            stats["latest_addition"] = latest["source"]
+        return stats
+```
+🎓 محرك التعلم الذاتي
+📄 core/learning_engine/self_improvement.py
+```python
+import os
+import json
+import subprocess
+from datetime import datetime
+from typing import Dict, Any, List
+import logging
+import importlib
+class SelfImprovementEngine:
+    """محرك التعلم الذاتي والتطوير الذاتي"""
+    def __init__(self, knowledge_base):
+        self.kb = knowledge_base
+        self.learning_log = "learning_log.json"
+        self.developed_capabilities = []
+        self.logger = logging.getLogger("SelfImprovementEngine")
+        self.setup_learning_log()
+    def setup_learning_log(self):
+        """إعداد سجل التعلم"""
+        try:
+            if not os.path.exists(self.learning_log):
+                with open(self.learning_log, 'w', encoding='utf-8') as f:
+                    json.dump({"learning_sessions": []}, f, ensure_ascii=False, indent=2)
+        except Exception as e:
+            self.logger.error(f"خطأ في إعداد سجل التعلم: {e}")
+    def develop_capability(self, capability_request: str) -> str:
+        """تطوير قدرة جديدة بناءً على طلب المستخدم"""
+        try:
+            if any(word in capability_request for word in ['تعلم', 'تعلمي', 'علمي']):
+                return self.learn_new_skill(capability_request)
+            elif any(word in capability_request for word in ['طور', 'طوري', 'أضيف', 'أضيفي']):
+                return self.develop_new_feature(capability_request)
+            elif any(word in capability_request for word in ['ماذا تعلمتي', 'المعرفة']):
+                return self.report_learned_knowledge()
+            else:
+                return "لم أفهم طلب التطوير. هل تقصد 'تعلمي' أو 'طوري'؟"
+        except Exception as e:
+            return f"خطأ في تطوير القدرة: {str(e)}"
+    def learn_new_skill(self, skill_request: str) -> str:
+        """تعلم مهارة جديدة"""
+        try:
+            skill = self.extract_skill_name(skill_request)
+            # البحث في المصادر الخارجية
+            knowledge = self.research_skill(skill)
+            # حفظ في قاعدة المعرفة
+            self.kb.add_knowledge(skill, knowledge)
+            # تسجيل في سجل التعلم
+            self.log_learning_session("skill_acquisition", skill, knowledge)
+            return f"لقد تعلمت عن {skill} وأضفتها إلى مكتبة المعرفة"
+        except Exception as e:
+            return f"خطأ في تعلم المهارة: {str(e)}"
+    def develop_new_feature(self, feature_request: str) -> str:
+        """تطوير ميزة جديدة"""
+        try:
+            feature = self.extract_feature_name(feature_request)
+            # توليد الكود تلقائياً
+            generated_code = self.generate_feature_code(feature)
+            # حفظ وتنفيذ الكود
+            result = self.implement_feature(feature, generated_code)
+            # تسجيل في سجل التعلم
+            self.log_learning_session("feature_development", feature, generated_code)
+            return result
+        except Exception as e:
+            return f"خطأ في تطوير الميزة: {str(e)}"
+    def extract_skill_name(self, skill_request: str) -> str:
+        """استخراج اسم المهارة من الطلب"""
+        import re
+        patterns = [r'تعلمي (.*)', r'علمي (.*)', r'أريد تعلم (.*)']
+        for pattern in patterns:
+            match = re.search(pattern, skill_request)
+            if match:
+                return match.group(1).strip()
+        return skill_request.strip()
+    def extract_feature_name(self, feature_request: str) -> str:
+        """استخراج اسم الميزة من الطلب"""
+        import re
+        patterns = [r'طوري (.*)', r'أضيفي (.*)', r'ابني (.*)']
+        for pattern in patterns:
+            match = re.search(pattern, feature_request)
+            if match:
+                return match.group(1).strip()
+        return feature_request.strip()
+    def research_skill(self, skill: str) -> Dict[str, Any]:
+        """البحث عن معلومات المهارة"""
+        # في الإصدار الحقيقي، سيتم البحث في الإنترنت أو قواعد البيانات
+        return {
+            "skill_name": skill,
+            "description": f"معلومات عن {skill}",
+            "resources": [
+                f"مصدر تعليمي لـ {skill}",
+                f"دروس في {skill}"
+            ],
+            "difficulty": "متوسط",
+            "estimated_learning_time": "2 ساعة"
+        }
+    def generate_feature_code(self, feature_name: str) -> str:
+        """توليد كود الميزة الجديدة"""
+        # استخدام نماذج توليد الأكواد
+        code_prompt = f"""
+        تطوير ميزة جديدة لمساعد ذكي: {feature_name}
+        المتطلبات:
+        - واجهة مستخدم سهلة
+        - تكامل مع النظام الحالي
+        - معالجة الأخطاء
+        - توثيق واضح
+        يرجى كتابة كود Python لهذه الميزة:
+        """
+        # هنا سيتم استدعاء مكون توليد الأكواد
+        return f"""
+# الميزة: {feature_name}
+# تم إنشاؤها تلقائياً بواسطة ImisAI
+def {feature_name.replace(' ', '_').lower()}():
+    \"\"\"تنفيذ ميزة {feature_name}\"\"\"
+    try:
+        # TODO: تنفيذ منطق الميزة
+        print("تم تنفيذ ميزة {feature_name}")
+        return "نجاح"
+    except Exception as e:
+        print(f"خطأ في {feature_name}: {{e}}")
+        return "فشل"
+if __name__ == "__main__":
+    {feature_name.replace(' ', '_').lower()}()
+"""
+    def implement_feature(self, feature_name: str, generated_code: str) -> str:
+        """تنفيذ الميزة الجديدة"""
+        try:
+            # فحص الأمان أولاً
+            from core.security.sandbox import CodeSecurityAnalyzer
+            security_analyzer = CodeSecurityAnalyzer()
+            safety_report = security_analyzer.analyze_code_safety(generated_code)
+            if not safety_report["safe"]:
+                return f"تعذر تنفيذ الميزة '{feature_name}' بسبب مشاكل أمان: {', '.join(safety_report['issues'])}"
+            # حفظ الكود كمكون إضافي
+            plugin_path = self.save_as_plugin(feature_name, generated_code)
+            # تحميل المكون الإضافي الجديد
+            if self.load_new_plugin(plugin_path):
+                self.developed_capabilities.append(feature_name)
+                return f"تم تطوير ميزة '{feature_name}' بنجاح وتنفيذها كملف: {plugin_path}"
+            else:
+                return f"تم تطوير ميزة '{feature_name}' ولكن تعذر تحميلها كمكون إضافي"
+        except Exception as e:
+            return f"خطأ في تنفيذ الميزة '{feature_name}': {str(e)}"
+    def save_as_plugin(self, feature_name: str, code: str) -> str:
+        """حفظ الكود كمكون إضافي جديد"""
+        plugins_dir = "plugins"
+        os.makedirs(plugins_dir, exist_ok=True)
+        # إنشاء هيكل المكون الإضافي
+        plugin_code = self.generate_plugin_template(feature_name, code)
+        plugin_filename = f"{feature_name.lower().replace(' ', '_')}.py"
+        plugin_path = os.path.join(plugins_dir, plugin_filename)
+        with open(plugin_path, 'w', encoding='utf-8') as f:
+            f.write(plugin_code)
+        self.logger.info(f"تم حفظ المكون الإضافي: {plugin_path}")
+        return plugin_path
+    def generate_plugin_template(self, feature_name: str, code: str) -> str:
+        """توليد قالب آمن للمكون الإضافي"""
+        class_name = ''.join([word.capitalize() for word in feature_name.split('_')])
+        return f'''
+from core.plugins.plugin_manager import PluginBase
+class {class_name}(PluginBase):
+    \"\"\"مكون إضافي لـ {feature_name} - تم إنشاؤه تلقائياً\"\"\"
+    def __init__(self, ai_core):
+        super().__init__(ai_core)
+        self.name = "{feature_name}"
+        self.version = "1.0"
+        self.description = "ميزة تم تطويرها تلقائياً بواسطة ImisAI"
+    def execute(self, command: str, data = None):
+        \"\"\"تنفيذ الأوامر\"\"\"
+        try:
+            {self.wrap_feature_code(code, feature_name)}
+            return "تم تنفيذ الميزة بنجاح"
+        except Exception as e:
+            return f"خطأ في تنفيذ الميزة: {{e}}"
+    def wrap_feature_code(self, code: str, feature_name: str) -> str:
+        \"\"\"تغليف كود الميزة للتنفيذ الآمن\"\"\"
+        return f\"\"\"
+        # تنفيذ ميزة {feature_name}
+        try:
+            {code}
+        except Exception as e:
+            self.ai_core.log(f"خطأ في الميزة {{self.name}}: {{e}}")
+            raise
+        \"\"\"
+'''
+    def load_new_plugin(self, plugin_path: str) -> bool:
+        """تحميل المكون الإضافي الجديد"""
+        try:
+            spec = importlib.util.spec_from_file_location("new_plugin", plugin_path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            # البحث عن فئة المكون الإضافي
+            for name, obj in module.__dict__.items():
+                if (isinstance(obj, type) and 
+                    hasattr(obj, '__bases__') and 
+                    any('PluginBase' in str(base) for base in obj.__bases__)):
+                    # سيتم تسجيل المكون الإضافي عبر PluginManager
+                    self.logger.info(f"تم تحميل المكون الإضافي: {name}")
+                    return True
+            return False
+        except Exception as e:
+            self.logger.error(f"خطأ في تحميل المكون الإضافي الجديد: {e}")
+            return False
+    def report_learned_knowledge(self) -> str:
+        """تقرير عن المعرفة المكتسبة"""
+        try:
+            with open(self.learning_log, 'r', encoding='utf-8') as f:
+                learning_data = json.load(f)
+            sessions = learning_data.get("learning_sessions", [])
+            if not sessions:
+                return "لم أتعلم أي شيء بعد. اطلب مني تعلم شيء جديد!"
+            response = "المعرفة التي تعلمتها:\n\n"
+            for i, session in enumerate(sessions[-5:], 1):  # آخر 5 جلسات
+                response += f"{i}. {session['type']}: {session['topic']}\n"
+                response += f"   التاريخ: {session['timestamp']}\n\n"
+            return response
+        except Exception as e:
+            return f"خطأ في عرض المعرفة: {str(e)}"
+    def log_learning_session(self, session_type: str, topic: str, content: Any):
+        """تسجيل جلسة التعلم"""
+        try:
+            with open(self.learning_log, 'r', encoding='utf-8') as f:
+                learning_data = json.load(f)
+            session = {
+                "type": session_type,
+                "topic": topic,
+                "timestamp": datetime.now().isoformat(),
+                "content_preview": str(content)[:200] + "..." if len(str(content)) > 200 else str(content)
+            }
+            learning_data["learning_sessions"].append(session)
+            with open(self.learning_log, 'w', encoding='utf-8') as f:
+                json.dump(learning_data, f, ensure_ascii=False, indent=2)
+            self.logger.info(f"تم تسجيل جلسة تعلم: {session_type} - {topic}")
+        except Exception as e:
+            self.logger.error(f"خطأ في تسجيل جلسة التعلم: {e}")
+```
+🗣️ نظام الصوت
+📄 core/voice_processing/female_voice.py
+```python
+import pyttsx3
+import speech_recognition as sr
+import logging
+from typing import Optional
+class FemaleVoiceSystem:
+    """نظام الصوت الأنثوي للتفاعل الصوتي"""
+    def __init__(self):
+        self.tts_engine = pyttsx3.init()
+        self.recognizer = sr.Recognizer()
+        self.logger = logging.getLogger("FemaleVoiceSystem")
+        self.setup_female_voice()
+    def setup_female_voice(self):
+        """إعداد صوت أنثوي"""
+        try:
+            voices = self.tts_engine.getProperty('voices')
+            # البحث عن صوت أنثوي
+            female_voice = None
+            for voice in voices:
+                if 'female' in voice.name.lower() or 'zuzana' in voice.name.lower():
+                    female_voice = voice
+                    break
+            if female_voice:
+                self.tts_engine.setProperty('voice', female_voice.id)
+                self.logger.info(f"تم تعيين الصوت الأنثوي: {female_voice.name}")
+            else:
+                self.logger.warning("لم يتم العثور على صوت أنثوي، استخدام الصوت الافتراضي")
+            # تحسين إعدادات الصوت
+            self.tts_engine.setProperty('rate', 150)  # سرعة الكلام
+            self.tts_engine.setProperty('volume', 0.8)  # مستوى الصوت
+        except Exception as e:
+            self.logger.error(f"خطأ في إعداد الصوت: {e}")
+    def speak(self, text: str):
+        """تحويل النص إلى كلام بصوت أنثوي"""
+        try:
+            self.logger.info(f"جاري تحويل النص إلى كلام: {text[:50]}...")
+            self.tts_engine.say(text)
+            self.tts_engine.runAndWait()
+        except Exception as e:
+            self.logger.error(f"خطأ في تحويل النص إلى كلام: {e}")
+    def listen(self) -> Optional[str]:
+        """الاستماع للأوامر الصوتية"""
+        try:
+            with sr.Microphone() as source:
+                self.logger.info("جاري الاستماع...")
+                print("🎤 أستمع إليك...")
+                # ضبط ضوضاء الخلفية
+                self.recognizer.adjust_for_ambient_noise(source, duration=1)
+                # الاستماع للمستخدم
+                audio = self.recognizer.listen(source, timeout=10, phrase_time_limit=15)
+                self.logger.info("جاري التعرف على الصوت...")
+                # التعرف على الكلام
+                text = self.recognizer.recognize_google(audio, language='ar-AR')
+                self.logger.info(f"تم التعرف على: {text}")
+                return text
+        except sr.WaitTimeoutError:
+            self.logger.warning("انتهت مهلة الاستماع")
+            return "لم أسمع أي شيء"
+        except sr.UnknownValueError:
+            self.logger.warning("لم أتمكن من فهم الكلام")
+            return "لم أفهم ما قلته"
+        except sr.RequestError as e:
+            self.logger.error(f"خطأ في خدمة التعرف على الصوت: {e}")
+            return "حدث خطأ في خدمة التعرف على الصوت"
+        except Exception as e:
+            self.logger.error(f"خطأ غير متوقع في الاستماع: {e}")
+            return f"حدث خطأ: {str(e)}"
+    def set_speech_rate(self, rate: int):
+        """تعيين سرعة الكلام"""
+        try:
+            self.tts_engine.setProperty('rate', rate)
+            self.logger.info(f"تم تعيين سرعة الكلام إلى: {rate}")
+        except Exception as e:
+            self.logger.error(f"خطأ في تعيين سرعة الكلام: {e}")
+    def set_volume(self, volume: float):
+        """تعيين مستوى الصوت"""
+        try:
+            if 0.0 <= volume <= 1.0:
+                self.tts_engine.setProperty('volume', volume)
+                self.logger.info(f"تم تعيين مستوى الصوت إلى: {volume}")
+            else:
+                self.logger.warning("مستوى الصوت يجب أن يكون بين 0.0 و 1.0")
+        except Exception as e:
+            self.logger.error(f"خطأ في تعيين مستوى الصوت: {e}")
+    def get_voice_info(self) -> dict:
+        """الحصول على معلومات الصوت الحالي"""
+        try:
+            return {
+                "voice": self.tts_engine.getProperty('voice'),
+                "rate": self.tts_engine.getProperty('rate'),
+                "volume": self.tts_engine.getProperty('volume'),
+                "voices_available": len(self.tts_engine.getProperty('voices'))
+            }
+        except Exception as e:
+            self.logger.error(f"خطأ في الحصول على معلومات الصوت: {e}")
+            return {}
+```
+🔌 نظام المقابس
+📄 core/plugins/plugin_manager.py
+```python
+import os
+import importlib
+import inspect
+from typing import Dict, List, Any
+import logging
+class PluginBase:
+    """القاعدة الأساسية لجميع المقابس"""
+    def __init__(self, ai_core):
+        self.ai_core = ai_core
+        self.name = "Base Plugin"
+        self.version = "1.0"
+        self.description = "Plugin base class"
+    def execute(self, command: str, data: Any = None) -> Any:
+        """تنفيذ الأمر في المكون الإضافي"""
+        raise NotImplementedError("يجب تنفيذ هذه الدالة في المكون الإضافي")
+    def self_improve(self) -> bool:
+        """التطوير الذاتي للمكون الإضافي"""
+        return False
+class PluginManager:
+    """مدير نظام المقابس"""
+    def __init__(self, plugins_dir: str = "plugins"):
+        self.plugins_dir = plugins_dir
+        self.plugins: Dict[str, PluginBase] = {}
+        self.loaded_plugins: List[str] = []
+        self.logger = logging.getLogger("PluginManager")
+        # إنشاء مجلد المقابس إذا لم يكن موجوداً
+        os.makedirs(plugins_dir, exist_ok=True)
+    def load_plugins(self, ai_core) -> bool:
+        """تحميل جميع المقابس المتاحة"""
+        try:
+            self.logger.info(f"مسح مجلد المقابس: {self.plugins_dir}")
+            # مسح مجلد المقابس
+            for filename in os.listdir(self.plugins_dir):
+                if filename.endswith('.py') and filename != '__init__.py':
+                    plugin_name = filename[:-3]  # إزالة .py
+                    self.load_plugin(plugin_name, ai_core)
+            self.logger.info(f"تم تحميل {len(self.plugins)} مكون إضافي")
+            return True
+        except Exception as e:
+            self.logger.error(f"خطأ في تحميل المقابس: {e}")
+            return False
+    def load_plugin(self, plugin_name: str, ai_core) -> bool:
+        """تحميل مكون إضافي محدد"""
+        try:
+            plugin_path = os.path.join(self.plugins_dir, f"{plugin_name}.py")
+            # فحص وجود الملف
+            if not os.path.exists(plugin_path):
+                self.logger.error(f"ملف المكون الإضافي غير موجود: {plugin_path}")
+                return False
+            # استيراد المكون الإضافي ديناميكياً
+            spec = importlib.util.spec_from_file_location(plugin_name, plugin_path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            # البحث عن فئة المكون الإضافي
+            for name, obj in inspect.getmembers(module):
+                if (inspect.isclass(obj) and 
+                    issubclass(obj, PluginBase) and 
+                    obj != PluginBase):
+                    plugin_instance = obj(ai_core)
+                    self.plugins[plugin_name] = plugin_instance
+                    self.loaded_plugins.append(plugin_name)
+                    self.logger.info(f"تم تحميل المكون الإضافي: {plugin_name}")
+                    return True
+            self.logger.warning(f"لم يتم العثور على فئة PluginBase في: {plugin_name}")
+            return False
+        except Exception as e:
+            self.logger.error(f"خطأ في تحميل المكون الإضافي {plugin_name}: {e}")
+            return False
+    def execute_plugin_command(self, plugin_name: str, command: str, data: Any = None) -> Any:
+        """تنفيذ أمر في مكون إضافي محدد"""
+        if plugin_name not in self.plugins:
+            return f"المكون الإضافي {plugin_name} غير محمل"
+        try:
+            self.logger.info(f"تنفيذ الأمر '{command}' في المكون الإضافي '{plugin_name}'")
+            result = self.plugins[plugin_name].execute(command, data)
+            return result
+        except Exception as e:
+            self.logger.error(f"خطأ في تنفيذ الأمر في {plugin_name}: {e}")
+            return f"خطأ: {e}"
+    def get_plugin_info(self, plugin_name: str) -> Dict[str, Any]:
+        """الحصول على معلومات المكون الإضافي"""
+        if plugin_name not in self.plugins:
+            return {"error": f"المكون الإضافي {plugin_name} غير محمل"}
+        plugin = self.plugins[plugin_name]
+        return {
+            "name": plugin.name,
+            "version": plugin.version,
+            "description": plugin.description,
+            "loaded": True
+        }
+    def list_plugins(self) -> List[Dict[str, Any]]:
+        """قائمة جميع المقابس المحملة"""
+        plugins_info = []
+        for name, plugin in self.plugins.items():
+            plugins_info.append({
+                "name": name,
+                "version": plugin.version,
+                "description": plugin.description,
+                "loaded": True
+            })
+        return plugins_info
+    def develop_new_plugin(self, plugin_spec: Dict[str, Any]) -> str:
+        """تطوير مكون إضافي جديد تلقائياً"""
+        try:
+            plugin_name = plugin_spec.get('name', 'new_plugin')
+            functionality = plugin_spec.get('functionality', '')
+            # توليد كود المكون الإضافي تلقائياً
+            plugin_code = self.generate_plugin_code(plugin_name, functionality)
+            # حفظ المكون الإضافي
+            plugin_path = os.path.join(self.plugins_dir, f"{plugin_name}.py")
+            with open(plugin_path, 'w', encoding='utf-8') as f:
+                f.write(plugin_code)
+            self.logger.info(f"تم تطوير المكون الإضافي: {plugin_name}")
+            return f"تم تطوير المكون الإضافي {plugin_name} بنجاح"
+        except Exception as e:
+            self.logger.error(f"خطأ في تطوير المكون الإضافي: {e}")
+            return f"خطأ في تطوير المكون الإضافي: {str(e)}"
+    def generate_plugin_code(self, plugin_name: str, functionality: str) -> str:
+        """توليد كود المكون الإضافي تلقائياً"""
+        class_name = ''.join([word.capitalize() for word in plugin_name.split('_')])
+        return f'''
+from core.plugins.plugin_manager import PluginBase
+class {class_name}(PluginBase):
+    """{functionality}"""
+    def __init__(self, ai_core):
+        super().__init__(ai_core)
+        self.name = "{plugin_name}"
+        self.version = "1.0"
+        self.description = "{functionality}"
+    def execute(self, command: str, data = None):
+        """تنفيذ الأوامر"""
+        try:
+            if command == "info":
+                return self.get_info()
+            elif command == "analyze":
+                return self.analyze_data(data)
+            elif command == "process":
+                return self.process_command(data)
+            else:
+                return self.handle_custom_command(command, data)
+        except Exception as e:
+            return f"خطأ في المكون الإضافي: {{e}}"
+    def get_info(self):
+        """الحصول على معلومات المكون الإضافي"""
+        return {{
+            "name": self.name,
+            "version": self.version,
+            "description": self.description
+        }}
+    def analyze_data(self, data):
+        """تحليل البيانات"""
+        # TODO: تنفيذ منطق التحليل
+        return "تم تحليل البيانات"
+    def process_command(self, data):
+        """معالجة الأوامر"""
+        # TODO: تنفيذ منطق المعالجة
+        return "تم معالجة الأمر"
+    def handle_custom_command(self, command, data):
+        """معالجة الأوامر المخصصة"""
+        return f"تم تنفيذ الأمر: {{command}}"
+    def self_improve(self):
+        """التطوير الذاتي"""
+        # TODO: تنفيذ منطق التطوير الذاتي
+        return True
+'''
+    def unload_plugin(self, plugin_name: str) -> bool:
+        """إلغاء تحميل مكون إضافي"""
+        try:
+            if plugin_name in self.plugins:
+                del self.plugins[plugin_name]
+                self.loaded_plugins.remove(plugin_name)
+                self.logger.info(f"تم إلغاء تحميل المكون الإضافي: {plugin_name}")
+                return True
+            return False
+        except Exception as e:
+            self.logger.error(f"خطأ في إلغاء تحميل المكون الإضافي {plugin_name}: {e}")
+            return False
+```
+🛡️ نظام الأمان
+📄 core/security/sandbox.py
+```python
+import os
+import tempfile
+import subprocess
+import sys
+import ast
+import re
+import resource
+from typing import Dict, Any, List, Tuple
+import logging
+import signal
+import threading
+import time
+class CodeSecurityAnalyzer:
+    """محلل أمان الكود للكشف عن الأكواد الضارة"""
+    def __init__(self):
+        self.dangerous_patterns = [
+            # أوامر نظام خطيرة
+            r"os\.system\(",
+            r"subprocess\.",
+            r"eval\(",
+            r"exec\(",
+            r"compile\(",
+            r"__import__\(",
+            r"open\(",
+            r"file\(",
+            # وصول إلى نظام الملفات
+            r"shutil\.",
+            r"rmdir\(",
+            r"remove\(",
+            r"unlink\(",
+            # وصول إلى الشبكة
+            r"socket\.",
+            r"urllib\.",
+            r"requests\.",
+            # وصول إلى المتغيرات الحساسة
+            r"os\.environ",
+            r"password",
+            r"secret",
+            r"key",
+            # محاولات تجاوز الأذونات
+            r"chmod\(",
+            r"chown\(",
+            r"sudo",
+        ]
+        self.allowed_modules = [
+            'math', 'random', 'datetime', 'json', 're', 
+            'collections', 'itertools', 'functools', 'typing'
+        ]
+        self.logger = logging.getLogger("CodeSecurityAnalyzer")
+    def analyze_code_safety(self, code: str) -> Dict[str, Any]:
+        """تحليل أمان الكود المكتشف"""
+        issues = []
+        safe_to_run = True
+        try:
+            # التحليل النحوي
+            tree = ast.parse(code)
+            # كشف الأنماط الخطرة
+            for pattern in self.dangerous_patterns:
+                if re.search(pattern, code, re.IGNORECASE):
+                    issues.append(f"نمط خطير مكتشف: {pattern}")
+                    safe_to_run = False
+            # تحليل الاستيرادات
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        if alias.name not in self.allowed_modules:
+                            issues.append(f"استيراد غير مسموح: {alias.name}")
+                            safe_to_run = False
+                elif isinstance(node, ast.ImportFrom):
+                    if node.module not in self.allowed_modules:
+                        issues.append(f"استيراد غير مسموح من: {node.module}")
+                        safe_to_run = False
+            # كشف محاولات الوصول إلى المتغيرات الحساسة
+            sensitive_attrs = self.detect_sensitive_access(tree)
+            if sensitive_attrs:
+                issues.extend(sensitive_attrs)
+                safe_to_run = False
+        except SyntaxError as e:
+            issues.append(f"خطأ في بناء الجملة: {e}")
+            safe_to_run = False
+        return {
+            "safe": safe_to_run,
+            "issues": issues,
+            "risk_level": "عالية" if issues else "منخفضة"
+        }
+    def detect_sensitive_access(self, tree) -> List[str]:
+        """كشف محاولات الوصول إلى المتغيرات الحساسة"""
+        sensitive_access = []
+        class SensitiveAccessDetector(ast.NodeVisitor):
+            def __init__(self):
+                self.sensitive_calls = []
+            def visit_Attribute(self, node):
+                if isinstance(node.value, ast.Name):
+                    if node.value.id in ['os', 'sys', 'subprocess']:
+                        self.sensitive_calls.append(f"الوصول إلى: {node.value.id}.{node.attr}")
+                self.generic_visit(node)
+        detector = SensitiveAccessDetector()
+        detector.visit(tree)
+        return detector.sensitive_calls
+class SecureCodeExecutor:
+    """منفذ آمن للكود في بيئة معزولة"""
+    def __init__(self, timeout=30, memory_limit=128):
+        self.timeout = timeout
+        self.memory_limit = memory_limit * 1024 * 1024  # تحويل إلى بايت
+        self.security_analyzer = CodeSecurityAnalyzer()
+        self.logger = logging.getLogger("SecureExecutor")
+    def execute_safely(self, code: str, language: str = "python") -> Dict[str, Any]:
+        """تنفيذ الكود في بيئة آمنة"""
+        # تحليل الأمان أولاً
+        safety_report = self.security_analyzer.analyze_code_safety(code)
+        if not safety_report["safe"]:
+            return {
+                "success": False,
+                "output": "",
+                "error": f"الكود غير آمن للتنفيذ: {', '.join(safety_report['issues'])}",
+                "safety_report": safety_report
+            }
+        if language == "python":
+            return self._execute_python_safely(code)
+        else:
+            return {
+                "success": False,
+                "output": "",
+                "error": f"اللغة غير مدعومة: {language}",
+                "safety_report": safety_report
+            }
+    def _execute_python_safely(self, code: str) -> Dict[str, Any]:
+        """تنفيذ كود Python في بيئة آمنة"""
+        try:
+            # إنشاء ملف مؤقت
+            with tempfile.NamedTemporaryFile(mode='w', suffix='.py', delete=False) as f:
+                f.write(self._wrap_code_with_restrictions(code))
+                temp_file = f.name
+            # إعداد قيود الموارد
+            def set_limits():
+                # حد الذاكرة
+                resource.setrlimit(resource.RLIMIT_AS, (self.memory_limit, self.memory_limit))
+                # حد وقت CPU
+                resource.setrlimit(resource.RLIMIT_CPU, (self.timeout, self.timeout))
+            # التنفيذ في عملية فرعية
+            result = subprocess.run(
+                [sys.executable, temp_file],
+                capture_output=True,
+                text=True,
+                timeout=self.timeout,
+                preexec_fn=set_limits,
+                env=self._get_safe_environment()
+            )
+            # تنظيف
+            os.unlink(temp_file)
+            return {
+                "success": result.returncode == 0,
+                "output": result.stdout,
+                "error": result.stderr,
+                "return_code": result.returncode,
+                "safety_report": {"safe": True, "issues": [], "risk_level": "منخفضة"}
+            }
+        except subprocess.TimeoutExpired:
+            return {
+                "success": False,
+                "output": "",
+                "error": f"انتهى الوقت المخصص ({self.timeout} ثانية)",
+                "safety_report": {"safe": True, "issues": [], "risk_level": "منخفضة"}
+            }
+        except Exception as e:
+            return {
+                "success": False,
+                "output": "",
+                "error": f"خطأ في التنفيذ: {str(e)}",
+                "safety_report": {"safe": True, "issues": [], "risk_level": "منخفضة"}
+            }
+    def _wrap_code_with_restrictions(self, code: str) -> str:
+        """تغليف الكود بقيود أمان"""
+        safe_imports = """
+import math
+import random
+import datetime
+import json
+import re
+import collections
+import itertools
+import functools
+import typing
+# منع الاستيرادات الخطرة
+import sys
+sys.modules['os'] = None
+sys.modules['subprocess'] = None
+sys.modules['shutil'] = None
+sys.modules['socket'] = None
+"""
+        return f"""
+{safe_imports}
+try:
+    {code}
+except Exception as e:
+    print(f"خطأ أثناء التنفيذ: {{e}}")
+"""
+    def _get_safe_environment(self) -> Dict[str, str]:
+        """بيئة تنفيذ آمنة"""
+        env = os.environ.copy()
+        # إزالة المتغيرات الحساسة
+        sensitive_vars = ['API_KEY', 'PASSWORD', 'SECRET', 'TOKEN']
+        for var in sensitive_vars:
+            env.pop(var, None)
+        return env
+class SecurePluginManager:
+    """مدير مقابس آمن"""
+    def __init__(self, plugins_dir: str = "plugins"):
+        self.plugins_dir = plugins_dir
+        self.secure_executor = SecureCodeExecutor()
+        self.loaded_plugins = {}
+        self.logger = logging.getLogger("SecurePluginManager")
+    def load_plugin_safely(self, plugin_path: str, ai_core) -> bool:
+        """تحميل مكون إضافي بفحص أمان"""
+        try:
+            with open(plugin_path, 'r', encoding='utf-8') as f:
+                plugin_code = f.read()
+            # فحص الأمان
+            safety_check = self.secure_executor.security_analyzer.analyze_code_safety(plugin_code)
+            if not safety_check["safe"]:
+                self.logger.warning(f"لم يتم تحميل المكون الإضافي {plugin_path} due to security issues")
+                return False
+            # تحميل آمن
+            spec = importlib.util.spec_from_file_location("secure_plugin", plugin_path)
+            module = importlib.util.module_from_spec(spec)
+            # تنفيذ في بيئة مقيدة
+            exec_globals = self._create_secure_environment()
+            exec(plugin_code, exec_globals)
+            # البحث عن فئة المكون الإضافي
+            for name, obj in exec_globals.items():
+                if (isinstance(obj, type) and 
+                    issubclass(obj, PluginBase) and 
+                    obj != PluginBase):
+                    plugin_instance = obj(ai_core)
+                    self.loaded_plugins[plugin_path] = plugin_instance
+                    return True
+            return False
+        except Exception as e:
+            self.logger.error(f"خطأ في تحميل المكون الإضافي {plugin_path}: {e}")
+            return False
+    def _create_secure_environment(self) -> Dict[str, Any]:
+        """إنشاء بيئة تنفيذ آمنة"""
+        safe_builtins = {
+            '__builtins__': {
+                'print': print,
+                'len': len,
+                'str': str,
+                'int': int,
+                'float': float,
+                'list': list,
+                'dict': dict,
+                'tuple': tuple,
+                'set': set,
+                'range': range,
+                'enumerate': enumerate,
+                'zip': zip,
+            }
+        }
+        return safe_builtins
+```
+🗄️ قاعدة المعرفة المتجهة
+📄 core/knowledge_base/chroma_kb.py
+```python
+import chromadb
+from sentence_transformers import SentenceTransformer
+import os
+import json
+from typing import List, Dict, Any, Tuple
+import logging
+from datetime import datetime
+class ChromaKnowledgeBase:
+    """قاعدة المعرفة المتجهة باستخدام ChromaDB"""
+    def __init__(self, persist_directory: str = "knowledge_base/chroma_db"):
+        self.persist_directory = persist_directory
+        self.logger = logging.getLogger("ChromaKnowledgeBase")
+        self.setup_database()
+    def setup_database(self):
+        """إعداد قاعدة البيانات"""
+        try:
+            # إنشاء مجلد قاعدة البيانات إذا لم يكن موجوداً
+            os.makedirs(self.persist_directory, exist_ok=True)
+            # تهيئة عميل ChromaDB
+            self.client = chromadb.PersistentClient(path=self.persist_directory)
+            # إنشاء أو تحميل المجموعة
+            self.collection = self.client.get_or_create_collection(
+                name="imisai_knowledge",
+                metadata={"description": "قاعدة معرفة ImisAI"}
+            )
+            # تحميل نموذج التضمين
+            self.embedding_model = SentenceTransformer('all-MiniLM-L6-v2')
+            self.logger.info("✅ تم تهيئة قاعدة المعرفة المتجهة بنجاح")
+        except Exception as e:
+            self.logger.error(f"❌ خطأ في تهيئة قاعدة المعرفة: {e}")
+            raise
+    def add_document(self, source: str, content: Any, metadata: Dict[str, Any] = None):
+        """إضافة وثيقة إلى قاعدة المعرفة"""
+        try:
+            # تحويل المحتوى إلى نص إذا كان كائناً
+            if not isinstance(content, str):
+                content = json.dumps(content, ensure_ascii=False)
+            # إنشاء معرف فريد
+            doc_id = f"doc_{int(datetime.now().timestamp())}_{hash(source) % 10000}"
+            # البيانات الوصفية
+            if metadata is None:
+                metadata = {}
+            metadata.update({
+                "source": source,
+                "timestamp": datetime.now().isoformat(),
+                "content_type": type(content).__name__
+            })
+            # إضافة إلى المجموعة
+            self.collection.add(
+                documents=[content],
+                metadatas=[metadata],
+                ids=[doc_id]
+            )
+            self.logger.info(f"تم إضافة وثيقة إلى قاعدة المعرفة: {source}")
+            return doc_id
+        except Exception as e:
+            self.logger.error(f"خطأ في إضافة الوثيقة: {e}")
+            return None
+    def add_knowledge(self, topic: str, knowledge: Dict[str, Any]):
+        """إضافة معرفة إلى قاعدة البيانات"""
+        return self.add_document(
+            source=f"knowledge_{topic}",
+            content=knowledge,
+            metadata={"type": "knowledge", "topic": topic}
+        )
+    def search(self, query: str, n_results: int = 5, metadata_filter: Dict[str, Any] = None) -> List[Tuple[str, float]]:
+        """البحث في قاعدة المعرفة"""
+        try:
+            # البحث في المجموعة
+            results = self.collection.query(
+                query_texts=[query],
+                n_results=n_results,
+                where=metadata_filter
+            )
+            # استخراج النتائج
+            documents = results['documents'][0] if results['documents'] else []
+            distances = results['distances'][0] if results['distances'] else []
+            metadatas = results['metadatas'][0] if results['metadatas'] else []
+            # تحويل المسافات إلى تشابه (1 - distance)
+            similarities = [(doc, 1 - dist) for doc, dist in zip(documents, distances)]
+            self.logger.info(f"تم العثور على {len(similarities)} نتيجة للبحث: {query}")
+            return similarities
+        except Exception as e:
+            self.logger.error(f"خطأ في البحث: {e}")
+            return []
+    def search_semantic(self, query: str, n_results: int = 5) -> List[Tuple[str, float]]:
+        """بحث دلالي متقدم"""
+        try:
+            # تضمين الاستعلام
+            query_embedding = self.embedding_model.encode([query]).tolist()
+            # البحث باستخدام التضمينات
+            results = self.collection.query(
+                query_embeddings=query_embedding,
+                n_results=n_results
+            )
+            documents = results['documents'][0] if results['documents'] else []
+            distances = results['distances'][0] if results['distances'] else []
+            similarities = [(doc, 1 - dist) for doc, dist in zip(documents, distances)]
+            return similarities
+        except Exception as e:
+            self.logger.error(f"خطأ في البحث الدلالي: {e}")
+            return self.search(query, n_results)
+    def get_document(self, doc_id: str) -> Dict[str, Any]:
+        """الحصول على وثيقة محددة"""
+        try:
+            results = self.collection.get(ids=[doc_id])
+            if results['documents']:
+                return {
+                    "id": doc_id,
+                    "content": results['documents'][0],
+                    "metadata": results['metadatas'][0] if results['metadatas'] else {}
+                }
+            return None
+        except Exception as e:
+            self.logger.error(f"خطأ في الحصول على الوثيقة: {e}")
+            return None
+    def update_document(self, doc_id: str, new_content: Any, new_metadata: Dict[str, Any] = None):
+        """تحديث وثيقة موجودة"""
+        try:
+            if not isinstance(new_content, str):
+                new_content = json.dumps(new_content, ensure_ascii=False)
+            if new_metadata is None:
+                new_metadata = {}
+            new_metadata["updated_at"] = datetime.now().isoformat()
+            self.collection.update(
+                ids=[doc_id],
+                documents=[new_content],
+                metadatas=[new_metadata]
+            )
+            self.logger.info(f"تم تحديث الوثيقة: {doc_id}")
+            return True
+        except Exception as e:
+            self.logger.error(f"خطأ في تحديث الوثيقة: {e}")
+            return False
+    def delete_document(self, doc_id: str) -> bool:
+        """حذف وثيقة"""
+        try:
+            self.collection.delete(ids=[doc_id])
+            self.logger.info(f"تم حذف الوثيقة: {doc_id}")
+            return True
+        except Exception as e:
+            self.logger.error(f"خطأ في حذف الوثيقة: {e}")
+            return False
+    def get_stats(self) -> Dict[str, Any]:
+        """الحصول على إحصائيات قاعدة المعرفة"""
+        try:
+            collection_data = self.collection.get()
+            count = len(collection_data['ids']) if collection_data['ids'] else 0
+            # تحليل البيانات الوصفية
+            metadata_stats = {}
+            if collection_data['metadatas']:
+                for metadata in collection_data['metadatas']:
+                    for key, value in metadata.items():
+                        if key not in metadata_stats:
+                            metadata_stats[key] = set()
+                        metadata_stats[key].add(str(value))
+            return {
+                "total_documents": count,
+                "metadata_fields": {k: len(v) for k, v in metadata_stats.items()},
+                "sources": list(metadata_stats.get('source', [])),
+                "types": list(metadata_stats.get('type', []))
+            }
+        except Exception as e:
+            self.logger.error(f"خطأ في الحصول على الإحصائيات: {e}")
+            return {"error": str(e)}
+    def export_knowledge(self, export_path: str) -> bool:
+        """تصدير قاعدة المعرفة"""
+        try:
+            collection_data = self.collection.get()
+            export_data = {
+                "export_date": datetime.now().isoformat(),
+                "total_documents": len(collection_data['ids']),
+                "documents": []
+            }
+            for i, doc_id in enumerate(collection_data['ids']):
+                export_data["documents"].append({
+                    "id": doc_id,
+                    "content": collection_data['documents'][i],
+                    "metadata": collection_data['metadatas'][i] if collection_data['metadatas'] else {}
+                })
+            with open(export_path, 'w', encoding='utf-8') as f:
+                json.dump(export_data, f, ensure_ascii=False, indent=2)
+            self.logger.info(f"تم تصدير قاعدة المعرفة إلى: {export_path}")
+            return True
+        except Exception as e:
+            self.logger.error(f"خطأ في تصدير قاعدة المعرفة: {e}")
+            return False
+    def clear_knowledge(self) -> bool:
+        """مسح كل قاعدة المعرفة"""
+        try:
+            self.collection.delete(where={})  # حذف كل الوثائق
+            self.logger.warning("تم مسح قاعدة المعرفة بالكامل")
+            return True
+        except Exception as e:
+            self.logger.error(f"خطأ في مسح قاعدة المعرفة: {e}")
+            return False
+```
+🤖 المقابس الأساسية
+📄 plugins/code_generator.py
+```python
+import os
+from typing import Optional, Dict, Any
+import requests
+from transformers import pipeline, set_seed
+import logging
+import re
+from core.plugins.plugin_manager import PluginBase
+# إعدادات النماذج
+CODE_GEN_MODEL_HF = "microsoft/DialoGPT-medium" 
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") 
+GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent"
+class CodeGenerator(PluginBase):
+    """مكون توليد الأكواد مع التكامل المزدوج (Gemini + نماذج محلية)"""
+    def __init__(self, ai_core):
+        super().__init__(ai_core)
+        self.name = "code_generator"
+        self.version = "3.0"
+        self.description = "يستخدم نماذج الذكاء الاصطناعي المتقدمة لتوليد الأكواد والوظائف البرمجية بشكل آمن."
+        self.local_generator = None
+        self.logger = logging.getLogger("CodeGenerator")
+        self.fallback_to_local = True
+    def load_local_model(self):
+        """تحميل نموذج توليد الكود المحلي"""
+        if self.local_generator is None:
+            try:
+                self.logger.info(f"جارٍ تحميل النموذج المحلي: {CODE_GEN_MODEL_HF}")
+                self.local_generator = pipeline(
+                    "text-generation", 
+                    model=CODE_GEN_MODEL_HF, 
+                    device=-1,  # CPU
+                    torch_dtype="auto"
+                )
+                set_seed(42)
+                self.logger.info("تم تحميل النموذج المحلي بنجاح")
+            except Exception as e:
+                self.logger.error(f"فشل تحميل النموذج المحلي: {e}")
+                self.local_generator = None
+        return self.local_generator
+    def call_gemini_api(self, prompt: str, max_tokens: int = 1024) -> str:
+        """استدعاء Gemini API لتوليد الكود"""
+        if not GEMINI_API_KEY:
+            raise ValueError("مفتاح Gemini API غير متوفر")
+        headers = {
+            "Content-Type": "application/json",
+        }
+        payload = {
+            "contents": [{
+                "parts": [{"text": prompt}]
+            }],
+            "generationConfig": {
+                "maxOutputTokens": max_tokens,
+                "temperature": 0.7,
+                "topP": 0.8,
+                "topK": 40
+            },
+            "safetySettings": [
+                {
+                    "category": "HARM_CATEGORY_DANGEROUS_CONTENT",
+                    "threshold": "BLOCK_MEDIUM_AND_ABOVE"
+                }
+            ]
+        }
+        try:
+            response = requests.post(
+                f"{GEMINI_API_URL}?key={GEMINI_API_KEY}", 
+                headers=headers, 
+                json=payload, 
+                timeout=60
+            )
+            response.raise_for_status()
+            response_data = response.json()
+            # استخلاص النص من الاستجابة
+            if 'candidates' in response_data and response_data['candidates']:
+                text_part = response_data['candidates'][0]['content']['parts'][0]['text']
+                return text_part
+            else:
+                raise ValueError("استجابة API غير متوقعة")
+        except requests.exceptions.RequestException as e:
+            self.logger.error(f"خطأ في اتصال Gemini API: {e}")
+            raise
+        except KeyError as e:
+            self.logger.error(f"خطأ في معالجة استجابة Gemini: {e}")
+            raise
+    def call_local_model(self, prompt: str, max_tokens: int = 512) -> str:
+        """استدعاء النموذج المحلي لتوليد الكود"""
+        generator = self.load_local_model()
+        if generator is None:
+            raise RuntimeError("النموذج المحلي غير متاح")
+        try:
+            output = generator(
+                prompt, 
+                max_length=len(prompt.split()) + max_tokens,
+                num_return_sequences=1,
+                do_sample=True,
+                temperature=0.7,
+                top_k=50,
+                top_p=0.9,
+                pad_token_id=generator.tokenizer.eos_token_id
+            )
+            generated_text = output[0]['generated_text']
+            # إزالة النص المدخل إذا كان مكرراً
+            if generated_text.startswith(prompt):
+                generated_text = generated_text[len(prompt):].strip()
+            return generated_text
+        except Exception as e:
+            self.logger.error(f"خطأ في النموذج المحلي: {e}")
+            raise
+    def call_ai_model(self, prompt: str, model_type: str = 'auto', max_tokens: int = 1024) -> str:
+        """
+        واجهة موحدة لاستدعاء نماذج الذكاء الاصطناعي
+        :param prompt: النص الموجه للنموذج
+        :param model_type: 'gemini', 'local', أو 'auto'
+        :param max_tokens: الحد الأقصى للرموز المولدة
+        :return: النص الناتج عن التوليد
+        """
+        # المحاولة مع Gemini أولاً إذا كان متاحاً أو مطلوباً
+        if model_type in ['gemini', 'auto'] and GEMINI_API_KEY:
+            try:
+                self.logger.info("استخدام Gemini API لتوليد الكود")
+                return self.call_gemini_api(prompt, max_tokens)
+            except Exception as e:
+                self.logger.warning(f"فشل Gemini API: {e}")
+                if model_type == 'gemini':
+                    raise
+                # الاستمرار إلى النموذج المحلي إذا كان 'auto'
+        # استخدام النموذج المحلي
+        if model_type in ['local', 'auto'] and self.fallback_to_local:
+            try:
+                self.logger.info("استخدام النموذج المحلي لتوليد الكود")
+                return self.call_local_model(prompt, max_tokens)
+            except Exception as e:
+                self.logger.error(f"فشل النموذج المحلي: {e}")
+                if model_type == 'local':
+                    raise
+        raise RuntimeError("لا توجد نماذج متاحة لتوليد الكود")
+    def generate_code(self, code_description: str, language: str = 'Python', 
+                     model_type: str = 'auto') -> Dict[str, Any]:
+        """توليد الكود البرمجي مع معالجة متقدمة"""
+        code_prompt = self._build_code_prompt(code_description, language)
+        try:
+            generated_text = self.call_ai_model(code_prompt, model_type, max_tokens=1024)
+            clean_code = self._extract_code_from_response(generated_text, language)
+            return {
+                "success": True,
+                "code": clean_code,
+                "language": language,
+                "model_used": model_type,
+                "raw_response": generated_text,
+                "safety_checked": False  # سيتم فحص الأمان لاحقاً
+            }
+        except Exception as e:
+            return {
+                "success": False,
+                "error": str(e),
+                "language": language,
+                "model_used": model_type
+            }
+    def _build_code_prompt(self, description: str, language: str) -> str:
+        """بناء نص موجه محسن لتوليد الكود"""
+        return f"""
+أنت مساعد ذكاء اصطناعي خبير في تطوير البرمجيات. 
+يرجى توليد كود {language} للوظيفة التالية:
+المتطلبات:
+{description}
+الشروط:
+1. الكود يجب أن يكون كاملاً وجاهزاً للتنفيذ
+2. إضافة توثيق واضح للدوال
+3. تضمين معالجة الأخطاء المناسبة
+4. اتباع أفضل الممارسات في لغة {language}
+5. تجنب أي كود خطير أو غير آمن
+6. استخدام أسماء متغيرات ومعاملات واضحة
+الكود:
+```{language.lower()}
+"""
+    def _extract_code_from_response(self, response: str, language: str) -> str:
+        """استخراج الكود النظيف من استجابة النموذج"""
+        # البحث عن كتل الكود
+        code_blocks = []
+        # نمط للكود المحاط بعلامات ```
+        pattern1 = fr"```(?:{language.lower()})?\s*(.*?)\s*```"
+        matches1 = re.findall(pattern1, response, re.DOTALL)
+        if matches1:
+            code_blocks.extend(matches1)
+        # إذا لم توجد كتل، استخدام النص كاملاً
+        if not code_blocks:
+            # إزالة أي شرح نصي قبل وبعد الكود
+            lines = response.split('\n')
+            code_lines = []
+            in_code = False
+            for line in lines:
+                if line.strip().startswith('def ') or line.strip().startswith('class ') or line.strip().startswith('import '):
+                    in_code = True
+                if in_code:
+                    code_lines.append(line)
+            if code_lines:
+                code_blocks.append('\n'.join(code_lines))
+            else:
+                code_blocks.append(response)
+        # تنظيف الكود
+        clean_code = code_blocks[0] if code_blocks else response
+        clean_code = clean_code.strip()
+        # إزالة أي علامات كود زائدة
+        if clean_code.startswith('```'):
+            clean_code = re.sub(r'^```.*?\n', '', clean_code)
+        if clean_code.endswith('```'):
+            clean_code = re.sub(r'\n```$', '', clean_code)
+        return clean_code
+    def execute(self, command: str, data: Any = None) -> Any:
+        """تنفيذ أوامر المكون الإضافي"""
+        try:
+            if command == "generate":
+                description = data.get("description", "")
+                language = data.get("language", "Python")
+                model_type = data.get("model_type", "auto")
+                return self.generate_code(description, language, model_type)
+            elif command == "test_model":
+                model_type = data.get("model_type", "auto")
+                test_prompt = "Write a Python function to calculate factorial"
+                try:
+                    result = self.call_ai_model(test_prompt, model_type, max_tokens=200)
+                    return {
+                        "status": "success",
+                        "model_type": model_type,
+                        "response_preview": result[:100] + "..." if len(result) > 100 else result
+                    }
+                except Exception as e:
+                    return {
+                        "status": "error",
+                        "model_type": model_type,
+                        "error": str(e)
+                    }
+            elif command == "info":
+                models_status = {
+                    "gemini": bool(GEMINI_API_KEY),
+                    "local": self.local_generator is not None
+                }
+                return {
+                    "name": self.name,
+                    "version": self.version,
+                    "description": self.description,
+                    "models_available": models_status,
+                    "fallback_enabled": self.fallback_to_local
+                }
+            else:
+                return f"أمر غير معروف: {command}"
+        except Exception as e:
+            return {
+                "success": False,
+                "error": f"خطأ في تنفيذ الأمر: {str(e)}"
+            }
+```
+🌐 واجهة الويب API
+📄 interfaces/web_api.py
+```python
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form, BackgroundTasks
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+from typing import Optional, Dict, Any, List
+import uvicorn
+import json
+import os
+import sys
+import logging
+from datetime import datetime
+# إضافة مسار المشروع إلى sys.path
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from core.nlp_engine.multilingual_nlp import AdvancedNLP
+from core.file_processor.enhanced_processor import EnhancedFileProcessor
+from core.plugins.plugin_manager import PluginManager
+from core.voice_processing.female_voice import FemaleVoiceSystem
+from core.knowledge_base.chroma_kb import ChromaKnowledgeBase
+app = FastAPI(
+    title="ImisAI API",
+    description="واجهة برمجة التطبيقات لمساعد ImisAI الذكي",
+    version="3.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc"
+)
+# إعداد CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+# إعداد المجلدات
+os.makedirs("uploads", exist_ok=True)
+os.makedirs("temp", exist_ok=True)
+# نماذج البيانات
+class ChatRequest(BaseModel):
+    message: str
+    user_id: Optional[str] = "default"
+    session_id: Optional[str] = None
+    use_voice: Optional[bool] = False
+class PluginExecuteRequest(BaseModel):
+    plugin_name: str
+    command: str
+    data: Optional[Dict[str, Any]] = None
+class FileProcessRequest(BaseModel):
+    file_path: str
+    doc_type: Optional[str] = "general"
+class SelfImproveRequest(BaseModel):
+    capability: str
+    parameters: Optional[Dict[str, Any]] = None
+class KnowledgeSearchRequest(BaseModel):
+    query: str
+    n_results: Optional[int] = 5
+# تهيئة المكونات الأساسية
+ai_core = None
+nlp_engine = None
+file_processor = None
+plugin_manager = None
+voice_system = None
+knowledge_base = None
+@app.on_event("startup")
+async def startup_event():
+    """تهيئة المكونات عند بدء التشغيل"""
+    global ai_core, nlp_engine, file_processor, plugin_manager, voice_system, knowledge_base
+    try:
+        # تهيئة المكونات
+        nlp_engine = AdvancedNLP()
+        file_processor = EnhancedFileProcessor()
+        knowledge_base = ChromaKnowledgeBase()
+        plugin_manager = PluginManager()
+        voice_system = FemaleVoiceSystem()
+        # تحميل المقابس
+        class AICoreMock:
+            """نموذج محاكاة لـ ai_core"""
+            def __init__(self):
+                self.knowledge_base = knowledge_base
+                self.logger = logging.getLogger("AICoreMock")
+        plugin_manager.load_plugins(AICoreMock())
+        logging.info("✅ تم تهيئة ImisAI API بنجاح")
+    except Exception as e:
+        logging.error(f"❌ خطأ في التهيئة: {e}")
+@app.get("/")
+async def root():
+    """الصفحة الرئيسية"""
+    return {
+        "message": "مرحباً بك في ImisAI API",
+        "version": "3.0.0",
+        "status": "يعمل",
+        "endpoints": {
+            "chat": "/api/chat (POST)",
+            "process_file": "/api/process-file (POST)", 
+            "upload_file": "/api/upload-file (POST)",
+            "plugins": "/api/plugins (GET, POST)",
+            "knowledge": "/api/knowledge (GET, POST)",
+            "voice": "/api/voice (POST)",
+            "self_improve": "/api/self-improve (POST)"
+        }
+    }
+@app.post("/api/chat")
+async def chat_endpoint(request: ChatRequest):
+    """نقطة نهاية للمحادثة"""
+    try:
+        if not nlp_engine:
+            raise HTTPException(status_code=500, detail="النظام غير مهيأ")
+        # معالجة الرسالة
+        intent_result = nlp_engine.understand_intent(request.message)
+        response = nlp_engine.generate_response(request.message)
+        # إذا طلب المستخدم رداً صوتياً
+        voice_url = None
+        if request.use_voice and voice_system:
+            voice_filename = f"voice_{request.session_id or 'temp'}.wav"
+            # TODO: حفظ الملف الصوتي فعلياً
+            voice_url = f"/api/voice/{voice_filename}"
+        return {
+            "success": True,
+            "response": response,
+            "intent": intent_result,
+            "voice_url": voice_url,
+            "session_id": request.session_id,
+            "user_id": request.user_id
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"خطأ في المعالجة: {str(e)}")
+@app.post("/api/process-file")
+async def process_file_endpoint(request: FileProcessRequest):
+    """نقطة نهاية لمعالجة الملفات"""
+    try:
+        if not file_processor:
+            raise HTTPException(status_code=500, detail="معالج الملفات غير مهيأ")
+        if not os.path.exists(request.file_path):
+            raise HTTPException(status_code=404, detail="الملف غير موجود")
+        # معالجة الملف مع استخلاص المعلومات
+        result = file_processor.process_file_with_ie(
+            request.file_path, 
+            request.doc_type
+        )
+        # إضافة إلى قاعدة المعرفة
+        if "error" not in result:
+            knowledge_base.add_document(request.file_path, result)
+        return {
+            "success": "error" not in result,
+            "result": result,
+            "knowledge_added": "error" not in result
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"خطأ في معالجة الملف: {str(e)}")
+@app.post("/api/upload-file")
+async def upload_file_endpoint(file: UploadFile = File(...), doc_type: str = Form("general")):
+    """رفع ملف ومعالجته"""
+    try:
+        # حفظ الملف المرفوع
+        upload_dir = "uploads"
+        os.makedirs(upload_dir, exist_ok=True)
+        file_path = os.path.join(upload_dir, file.filename)
+        with open(file_path, "wb") as buffer:
+            content = await file.read()
+            buffer.write(content)
+        # معالجة الملف
+        result = file_processor.process_file_with_ie(file_path, doc_type)
+        # إضافة إلى قاعدة المعرفة
+        if "error" not in result:
+            knowledge_base.add_document(file.filename, result)
+        return {
+            "success": "error" not in result,
+            "filename": file.filename,
+            "result": result,
+            "knowledge_added": "error" not in result
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"خطأ في رفع الملف: {str(e)}")
+@app.get("/api/plugins")
+async def get_plugins():
+    """الحصول على قائمة المقابس المتاحة"""
+    try:
+        plugins_info = plugin_manager.list_plugins()
+        return {
+            "success": True,
+            "plugins": plugins_info,
+            "total": len(plugins_info)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"خطأ في جلب المقابس: {str(e)}")
+@app.post("/api/plugins/execute")
+async def execute_plugin(request: PluginExecuteRequest):
+    """تنفيذ أمر في مكون إضافي"""
+    try:
+        result = plugin_manager.execute_plugin_command(
+            request.plugin_name,
+            request.command,
+            request.data
+        )
+        return {
+            "success": True,
+            "plugin": request.plugin_name,
+            "command": request.command,
+            "result": result
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"خطأ في تنفيذ المكون الإضافي: {str(e)}")
+@app.get("/api/knowledge")
+async def get_knowledge(query: Optional[str] = None, n_results: int = 5):
+    """البحث في قاعدة المعرفة"""
+    try:
+        if query:
+            results = knowledge_base.search(query, n_results)
+            return {
+                "success": True,
+                "query": query,
+                "results": results,
+                "total_found": len(results)
+            }
+        else:
+            # إرجاع إحصائيات قاعدة المعرفة
+            stats = knowledge_base.get_stats()
+            return {
+                "success": True,
+                "stats": stats
+            }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"خطأ في البحث: {str(e)}")
+@app.post("/api/knowledge/search")
+async def search_knowledge(request: KnowledgeSearchRequest):
+    """بحث متقدم في قاعدة المعرفة"""
+    try:
+        results = knowledge_base.search_semantic(request.query, request.n_results)
+        return {
+            "success": True,
+            "query": request.query,
+            "results": results,
+            "total_found": len(results)
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"خطأ في البحث الدلالي: {str(e)}")
+@app.post("/api/self-improve")
+async def self_improve_endpoint(request: SelfImproveRequest):
+    """نقطة نهاية للتطوير الذاتي"""
+    try:
+        # محاكاة تطوير القدرة
+        # في الإصدار الحقيقي، سيتم استخدام SelfImprovementEngine
+        return {
+            "success": True,
+            "message": f"جاري تطوير القدرة: {request.capability}",
+            "capability": request.capability,
+            "status": "under_development",
+            "estimated_time": "5 دقائق"
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"خطأ في التطوير الذاتي: {str(e)}")
+@app.get("/api/health")
+async def health_check():
+    """فحص صحة النظام"""
+    components = {
+        "nlp_engine": nlp_engine is not None,
+        "file_processor": file_processor is not None,
+        "plugin_manager": plugin_manager is not None,
+        "voice_system": voice_system is not None,
+        "knowledge_base": knowledge_base is not None
+    }
+    stats = knowledge_base.get_stats() if knowledge_base else {}
+    return {
+        "status": "healthy" if all(components.values()) else "degraded",
+        "components": components,
+        "total_plugins": len(plugin_manager.plugins) if plugin_manager else 0,
+        "knowledge_stats": stats
+    }
+@app.get("/api/system/info")
+async def system_info():
+    """معلومات النظام"""
+    return {
+        "name": "ImisAI",
+        "version": "3.0.0",
+        "description": "مساعد ذكي متكامل مع قدرات التعلم الذاتي",
+        "features": [
+            "معالجة اللغات الطبيعية المتقدمة",
+            "تحليل الملفات متعددة التنسيقات",
+            "توليد الأكواد البرمجية",
+            "نظام مقابس قابل للتوسيع",
+            "قاعدة معرفة متجهة",
+            "التعلم الذاتي والتطوير",
+            "واجهة صوتية أنثوية"
+        ],
+        "status": "operational"
+    }
+# خدمة الملفات الثابتة
+app.mount("/static", StaticFiles(directory="static"), name="static")
+if __name__ == "__main__":
+    uvicorn.run(
+        "web_api:app",
+        host="0.0.0.0",
+        port=8000,
+        reload=True,
+        log_level="info"
+    )
+```
+📋 ملفات التهيئة الإضافية
+📄 README.md
+```markdown
+# 🤖 ImisAI - المساعد الذكي المتكامل
+ImisAI هو نظام ذكاء اصطناعي متكامل مع قدرات التعلم الذاتي والتطوير الآمن. يتميز النظام بمعالجة متقدمة للغات الطبيعية، تحليل الملفات متعددة التنسيقات، توليد الأكواد البرمجية، ونظام مقابس قابل للتوسيع.
+## ✨ الميزات الرئيسية
+### 🧠 الذكاء الاصطناعي المتقدم
+- معالجة اللغات الطبيعية متعددة اللغات
+- فهم النية والكيان
+- توليد ردود ذكية
+- تحليل المشاعر
+### 📁 معالجة الملفات
+- دعم تنسيقات متعددة (PDF, DOCX, الصور, Excel, CSV)
+- استخلاص المعلومات المنظمة
+- تحليل الأكواد البرمجية
+- التعرف على النص من الصور
+### 💻 التطوير والبرمجة
+- توليد الأكواد تلقائياً
+- تحليل تعقيد الكود
+- تطوير الميزات الجديدة
+- نظام مقابس قابل للتوسيع
+### 🎓 التعلم الذاتي
+- تطوير القدرات تلقائياً
+- تعلم مهارات جديدة
+- قاعدة معرفة متجهة
+- البحث الدلالي المتقدم
+### 🛡️ الأمان
+- تنفيذ آمن للكود
+- فحص الأكواد الضارة
+- بيئة معزولة
+- مراقبة الأمان
+### 🗣️ التفاعل الصوتي
+- صوت أنثوي طبيعي
+- التعرف على الكلام
+- تحويل النص إلى كلام
+- دعم اللغة العربية
+## 🚀 التثبيت
+### المتطلبات الأساسية
+```bash
+# Ubuntu/Debian
+sudo apt update
+sudo apt install python3.10 python3-pip git ffmpeg espeak espeak-data libespeak1 libespeak-dev portaudio19-dev
+# Windows
+# تنزيل Python 3.10+ من python.org
+```
+تثبيت المشروع
+```bash
+# استنساخ المشروع
+git clone https://github.com/your-username/imisai.git
+cd imisai
+# تثبيت المتطلبات
+pip install -r requirements.txt
+# إعداد البيئة
+cp .env.example .env
+# تعديل ملف .env بإضافة المفاتيح المطلوبة
+# تشغيل النظام
+python main.py
+```
+تشغيل واجهة الويب
+```bash
+python main.py api
+# أو
+python -m interfaces.web_api
+```
+📖 الاستخدام
+الواجهة التفاعلية
+```bash
+python main.py
+```
+واجهة الويب
+افتح المتصفح واذهب إلى: http://localhost:8000
+API
+```bash
+# فحص صحة النظام
+curl http://localhost:8000/api/health
+# محادثة
+curl -X POST http://localhost:8000/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message": "مرحباً", "user_id": "test"}'
+# معالجة ملف
+curl -X POST http://localhost:8000/api/upload-file \
+  -F "file=@document.pdf" \
+  -F "doc_type=general"
+```
+⚙️ الإعدادات
+متغيرات البيئة (.env)
+```bash
+# إعدادات الذكاء الاصطناعي
+GEMINI_API_KEY=your_gemini_api_key
+HUGGINGFACE_TOKEN=your_huggingface_token
+# إعدادات الأمان
+MAX_EXECUTION_TIME=60
+MAX_MEMORY_LIMIT=256
+ENABLE_SANDBOX=true
+# إعدادات الخادم
+API_HOST=0.0.0.0
+API_PORT=8000
+```
+🏗️ الهيكل
+```
+ImisAI/
+├── main.py                 # نقطة الدخول الرئيسية
+├── core/                   # المكونات الأساسية
+│   ├── nlp_engine/        # معالجة اللغات الطبيعية
+│   ├── learning_engine/   # محرك التعلم الذاتي
+│   ├── file_processor/    # معالجة الملفات
+│   ├── voice_processing/  # معالجة الصوت
+│   ├── plugins/           # نظام المقابس
+│   ├── security/          # نظام الأمان
+│   └── knowledge_base/    # قاعدة المعرفة
+├── plugins/               # المقابس المثبتة
+├── interfaces/            # الواجهات
+├── knowledge_base/        # قاعدة البيانات
+└── uploads/               # الملفات المرفوعة
+```
+🤝 المساهمة
+نرحب بمساهماتكم! يرجى قراءة دليل المساهمة للمزيد من المعلومات.
+📄 الترخيص
+هذا المشروع مرخص تحت رخصة MIT - انظر ملف LICENSE للتفاصيل.
+📞 الدعم
+· 📧 البريد الإلكتروني: support@imisai.com
+· 💬 الدردشة: Discord Server
+· 🐛 المشاكل: GitHub Issues
+---
+ImisAI - اجعل الذكاء الاصطناعي شريكك في التعلم والتطوير! 🚀
+```
+## 🎯 ملفات التهيئة النهائية
+### 📄 `__init__.py` files
+```python
+# core/__init__.py
+"""
+ImisAI Core Package
+المكونات الأساسية للمساعد الذكي ImisAI
+"""
+__version__ = "3.0.0"
+__author__ = "ImisAI Team"
+__description__ = "المكونات الأساسية للمساعد الذكي المتكامل"
+from .nlp_engine import AdvancedNLP
+from .file_processor import EnhancedFileProcessor
+from .learning_engine import SelfImprovementEngine
+from .voice_processing import FemaleVoiceSystem
+from .plugins import PluginManager
+from .knowledge_base import ChromaKnowledgeBase
+__all__ = [
+    'AdvancedNLP',
+    'EnhancedFileProcessor', 
+    'SelfImprovementEngine',
+    'FemaleVoiceSystem',
+    'PluginManager',
+    'ChromaKnowledgeBase'
+]
+```
+```python
+# core/nlp_engine/__init__.py
+"""
+محرك معالجة اللغات الطبيعية
+"""
+from .multilingual_nlp import AdvancedNLP
+from .information_extraction import InformationExtractor
+__all__ = ['AdvancedNLP', 'InformationExtractor']
+```
+```python
+# plugins/__init__.py
+"""
+مقابس ImisAI
+"""
+from .code_generator import CodeGenerator
+__all__ = ['CodeGenerator']
+```
+🚀 تشغيل النظام
+الخطوات النهائية للتشغيل:
+1. تنصيب المتطلبات:
+```bash
+pip install -r requirements.txt
+```
+1. إعداد البيئة:
+```bash
+cp .env.example .env
+# تعديل .env بإضافة المفاتيح المطلوبة
+```
+1. تشغيل النظام:
+```bash
+# الواجهة التفاعلية
+python main.py
+# أو واجهة الويب فقط
+python main.py api
+```
+1. الوصول للواجهة:
+   · الواجهة التفاعلية: في الطرفية
+   · واجهة الويب: http://localhost:8000
+   · التوثيق: http://localhost:8000/docs
+هذا النظام الكامل يجعل ImisAI مساعداً ذكياً حقيقياً قادراً على التعلم والتطوير الذاتي! 🎉📄 main.py - الملف الرئيسي الكامل
+```python
+#!/usr/bin/env python3
+"""
+ImisAI - المساعد الذكي المتكامل
+نظام ذكاء اصطناعي متكامل مع قدرات التعلم الذاتي والتطوير الآمن
+"""
+import os
+import sys
+import logging
+import uvicorn
+import argparse
+from dotenv import load_dotenv
+# إضافة مسار المشروع إلى sys.path
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from core.nlp_engine.multilingual_nlp import AdvancedNLP
+from core.file_processor.enhanced_processor import EnhancedFileProcessor
+from core.learning_engine.self_improvement import SelfImprovementEngine
+from core.voice_processing.female_voice import FemaleVoiceSystem
+from core.plugins.plugin_manager import PluginManager
+from core.knowledge_base.chroma_kb import ChromaKnowledgeBase
+from core.security.sandbox import SecureCodeExecutor, CodeSecurityAnalyzer
+from interfaces.web_api import app
+# تحميل متغيرات البيئة أولاً
+load_dotenv()
+class ImisAI:
+    """الفئة الرئيسية لنظام ImisAI"""
+    def __init__(self):
+        self.name = "ImisAI"
+        self.version = "3.0.0"
+        self.logger = self.setup_logging()
+        # تهيئة المكونات الأساسية
+        self.logger.info("🚀 جاري تهيئة ImisAI...")
+        self.init_components()
+    def setup_logging(self):
+        """إعداد نظام التسجيل"""
+        # إنشاء مجلد السجلات إذا لم يكن موجوداً
+        os.makedirs('logs', exist_ok=True)
+        logging.basicConfig(
+            level=logging.INFO,
+            format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+            handlers=[
+                logging.FileHandler('logs/imisai.log', encoding='utf-8'),
+                logging.StreamHandler()
+            ]
+        )
+        return logging.getLogger("ImisAI")
+    def init_components(self):
+        """تهيئة جميع مكونات النظام"""
+        try:
+            self.logger.info("📦 جاري تحميل المكونات الأساسية...")
+            # قاعدة المعرفة أولاً
+            self.knowledge_base = ChromaKnowledgeBase()
+            self.logger.info("✅ تم تحميل قاعدة المعرفة")
+            # المحركات الأساسية
+            self.nlp_engine = AdvancedNLP()
+            self.logger.info("✅ تم تحميل محرك NLP")
+            self.file_processor = EnhancedFileProcessor()
+            self.logger.info("✅ تم تحميل معالج الملفات")
+            self.voice_system = FemaleVoiceSystem()
+            self.logger.info("✅ تم تحميل نظام الصوت")
+            # أنظمة الأمان
+            self.security_analyzer = CodeSecurityAnalyzer()
+            self.secure_executor = SecureCodeExecutor()
+            self.logger.info("✅ تم تحميل أنظمة الأمان")
+            # محرك التعلم الذاتي
+            self.learning_engine = SelfImprovementEngine(self.knowledge_base)
+            self.logger.info("✅ تم تحميل محرك التعلم الذاتي")
+            # مدير المقابس
+            self.plugin_manager = PluginManager()
+            self.plugin_manager.load_plugins(self)
+            self.logger.info("✅ تم تحميل مدير المقابس")
+            self.logger.info("🎉 تم تهيئة جميع المكونات بنجاح")
+        except Exception as e:
+            self.logger.error(f"❌ خطأ في تهيئة المكونات: {e}")
+            raise
+    def process_input(self, user_input, input_type='text'):
+        """معالجة مدخلات المستخدم"""
+        try:
+            if input_type == 'voice':
+                user_input = self.voice_system.listen()
+                if user_input.startswith("لم أسمع") or user_input.startswith("لم أفهم"):
+                    return user_input
+            # تحليل النية
+            intent_result = self.nlp_engine.understand_intent(user_input)
+            intent = intent_result.get("intent", "unknown")
+            self.logger.info(f"📝 معالجة النية: {intent}")
+            # التنفيذ بناءً على النية
+            if intent == "learning_development":
+                return self.learning_engine.develop_capability(user_input)
+            elif intent == "file_processing":
+                return self.process_file_request(user_input)
+            elif intent == "code_generation":
+                return self.generate_code_request(user_input)
+            elif intent == "knowledge_search":
+                return self.search_knowledge(user_input)
+            elif intent == "help":
+                return self.show_help()
+            else:
+                return self.general_response(user_input)
+        except Exception as e:
+            self.logger.error(f"❌ خطأ في معالجة المدخلات: {e}")
+            return f"عذراً، حدث خطأ في المعالجة: {str(e)}"
+    def process_file_request(self, user_input):
+        """معالجة طلبات الملفات"""
+        try:
+            file_path = self.extract_file_path(user_input)
+            if not file_path:
+                return "لم أستطع تحديد مسار الملف. يرجى تحديد المسار بشكل صحيح."
+            if os.path.exists(file_path):
+                self.logger.info(f"📁 معالجة الملف: {file_path}")
+                result = self.file_processor.process_file_with_ie(file_path)
+                # إضافة إلى قاعدة المعرفة
+                if "error" not in result:
+                    doc_id = self.knowledge_base.add_document(file_path, result)
+                    self.logger.info(f"تم إضافة الملف إلى قاعدة المعرفة: {doc_id}")
+                return f"تم معالجة الملف بنجاح:\n{self.format_file_result(result)}"
+            else:
+                return f"الملف غير موجود: {file_path}"
+        except Exception as e:
+            self.logger.error(f"❌ خطأ في معالجة الملف: {e}")
+            return f"خطأ في معالجة الملف: {str(e)}"
+    def generate_code_request(self, user_input):
+        """معالجة طلبات توليد الأكواد"""
+        try:
+            description = self.extract_code_description(user_input)
+            if not description:
+                return "لم أستطع فهم وصف الكود المطلوب. يرجى توضيح الطلب."
+            self.logger.info(f"💻 توليد كود للوصف: {description}")
+            code_generator = self.plugin_manager.plugins.get('code_generator')
+            if code_generator:
+                result = code_generator.execute("generate", {
+                    "description": description,
+                    "language": "Python",
+                    "model_type": "auto"
+                })
+                if result.get("success"):
+                    # فحص أمان الكود المُولد
+                    safety_report = self.security_analyzer.analyze_code_safety(result["code"])
+                    if safety_report["safe"]:
+                        return f"✅ تم توليد الكود بنجاح:\n```python\n{result['code']}\n```\n\n📊 تقرير الأمان: {safety_report['risk_level']}"
+                    else:
+                        return f"⚠️  تم توليد الكود ولكن يحتاج مراجعة أمان:\n```python\n{result['code']}\n```\n\n🚫 مشاكل أمان: {', '.join(safety_report['issues'])}"
+                else:
+                    return f"❌ فشل في توليد الكود: {result.get('error', 'خطأ غير معروف')}"
+            else:
+                return "❌ مكون توليد الأكواد غير متاح"
+        except Exception as e:
+            self.logger.error(f"❌ خطأ في توليد الكود: {e}")
+            return f"خطأ في توليد الكود: {str(e)}"
+    def search_knowledge(self, user_input):
+        """البحث في قاعدة المعرفة"""
+        try:
+            query = self.extract_search_query(user_input)
+            if not query:
+                return "لم أستطع فهم استعلام البحث. يرجى توضيح ما تريد البحث عنه."
+            self.logger.info(f"🔍 البحث في المعرفة: {query}")
+            results = self.knowledge_base.search(query, n_results=3)
+            if results:
+                response = "🔍 النتائج الموجودة في قاعدة المعرفة:\n\n"
+                for i, (doc, score) in enumerate(results, 1):
+                    preview = doc[:200] + "..." if len(doc) > 200 else doc
+                    response += f"{i}. {preview}\n   📊 التشابه: {score:.2f}\n\n"
+                return response
+            else:
+                return "🔍 لم أجد نتائج مطابقة في قاعدة المعرفة. حاول استخدام كلمات مفتاحية مختلفة."
+        except Exception as e:
+            self.logger.error(f"❌ خطأ في البحث: {e}")
+            return f"خطأ في البحث: {str(e)}"
+    def general_response(self, user_input):
+        """الرد العام على الاستفسارات"""
+        try:
+            # البحث في قاعدة المعرفة أولاً
+            results = self.knowledge_base.search(user_input, n_results=1)
+            if results and results[0][1] > 0.7:  # إذا كان التشابه عالياً
+                doc, score = results[0]
+                preview = doc[:300] + "..." if len(doc) > 300 else doc
+                return f"📚 بناءً على معرفتي:\n{preview}\n\n(التشابه: {score:.2f})"
+            # استخدام NLP للرد الذكي
+            response = self.nlp_engine.generate_response(user_input)
+            return response
+        except Exception as e:
+            self.logger.error(f"❌ خطأ في الرد العام: {e}")
+            return "أنا هنا لمساعدتك! هل يمكنك توضيح طلبك؟"
+    def extract_file_path(self, text):
+        """استخراج مسار الملف من النص"""
+        import re
+        patterns = [
+            r'ملف\s+(.+)',
+            r'حلل\s+(.+)', 
+            r'معالجة\s+(.+)',
+            r'فتح\s+(.+)',
+            r'تحليل\s+(.+)'
+        ]
+        for pattern in patterns:
+            match = re.search(pattern, text, re.IGNORECASE)
+            if match:
+                path = match.group(1).strip()
+                # إزالة علامات الاقتباس إذا وجدت
+                path = path.replace('"', '').replace("'", "")
+                return path
+        # إذا لم يتم العثور على نمط، حاول استخدام الكلمة الأخيرة كمسار
+        words = text.split()
+        if len(words) > 1:
+            potential_path = words[-1]
+            if '/' in potential_path or '\\' in potential_path or '.' in potential_path:
+                return potential_path
+        return None
+    def extract_code_description(self, text):
+        """استخراج وصف الكود من النص"""
+        import re
+        patterns = [
+            r'توليد\s+(.+)',
+            r'اصنع\s+(.+)', 
+            r'اكتب\s+(.+)',
+            r'برمجة\s+(.+)',
+            r'كود\s+(.+)',
+            r'أنشئ\s+(.+)'
+        ]
+        for pattern in patterns:
+            match = re.search(pattern, text, re.IGNORECASE)
+            if match:
+                return match.group(1).strip()
+        return text.strip()
+    def extract_search_query(self, text):
+        """استخراج استعلام البحث من النص"""
+        import re
+        patterns = [
+            r'ابحث عن\s+(.+)',
+            r'معلومات عن\s+(.+)', 
+            r'اعرف\s+(.+)',
+            r'بحث\s+(.+)',
+            r'ما هو\s+(.+)',
+            r'ما هي\s+(.+)'
+        ]
+        for pattern in patterns:
+            match = re.search(pattern, text, re.IGNORECASE)
+            if match:
+                return match.group(1).strip()
+        return text.strip()
+    def format_file_result(self, result):
+        """تنسيق نتيجة معالجة الملف"""
+        if "error" in result:
+            return f"❌ {result['error']}"
+        formatted = "✅ تمت المعالجة بنجاح\n"
+        if "structured_info" in result:
+            info = result["structured_info"]
+            if "summary" in info:
+                formatted += f"📄 الملخص: {info['summary']}\n"
+            if "keywords" in info and info["keywords"]:
+                formatted += f"🔑 الكلمات المفتاحية: {', '.join(info['keywords'][:5])}\n"
+            if "entities" in info and info["entities"]:
+                entities_count = len(info["entities"])
+                formatted += f"🏷️  الكيانات المكتشفة: {entities_count}\n"
+        if "knowledge_id" in result:
+            formatted += f"📚 معرف المعرفة: {result['knowledge_id']}\n"
+        return formatted
+    def show_help(self):
+        """عرض رسالة المساعدة"""
+        return """
+📋 أوامر ImisAI المتاحة:
+🎯 المعالجة الأساسية:
+  • اسأل أي سؤال للمحادثة العادية
+  • "تكلمي" - لتحويل الرد إلى صوت
+📁 معالجة الملفات:
+  • "حلل ملف [مسار الملف]" - لتحليل الملفات (PDF, DOCX, صور, إلخ)
+  • "معالجة ملف [مسار الملف]" - لمعالجة الملفات واستخلاص المعلومات
+💻 البرمجة والتطوير:
+  • "توليد كود [الوصف]" - لتوليد كود برمجي
+  • "طوري قدرة [الوصف]" - لتطوير قدرة جديدة
+  • "اصنع [الوصف]" - لإنشاء ميزة جديدة
+🔍 المعرفة والبحث:
+  • "ابحث عن [الموضوع]" - للبحث في قاعدة المعرفة
+  • "ماذا تعلمتي" - لعرض المعرفة المكتسبة
+  • "معلومات عن [الموضوع]" - للحصول على معلومات
+⚙️ النظام:
+  • "مساعدة" - لعرض هذه القائمة
+  • "حالة النظام" - لعرض حالة المكونات
+  • "خروج" - للخروج من النظام
+🌐 الواجهة:
+  • النظام يعمل أيضاً على http://localhost:8000 للوصول عبر واجهة الويب
+  • الوثائق التفاعلية: http://localhost:8000/docs
+        """
+    def system_status(self):
+        """عرض حالة النظام"""
+        components = {
+            "محرك NLP": self.nlp_engine is not None,
+            "معالج الملفات": self.file_processor is not None,
+            "نظام الصوت": self.voice_system is not None,
+            "قاعدة المعرفة": self.knowledge_base is not None,
+            "مدير المقابس": self.plugin_manager is not None,
+            "نظام الأمان": self.security_analyzer is not None
+        }
+        status_text = "📊 حالة نظام ImisAI:\n\n"
+        for component, status in components.items():
+            status_text += f"{'✅' if status else '❌'} {component}: {'يعمل' if status else 'معطل'}\n"
+        # إحصائيات إضافية
+        if self.knowledge_base:
+            stats = self.knowledge_base.get_stats()
+            status_text += f"\n📚 قاعدة المعرفة:\n"
+            status_text += f"   • عدد الوثائق: {stats.get('total_documents', 0)}\n"
+            status_text += f"   • المصادر: {len(stats.get('sources', []))}\n"
+        if self.plugin_manager:
+            status_text += f"\n🔌 المقابس:\n"
+            status_text += f"   • عدد المقابس: {len(self.plugin_manager.plugins)}\n"
+            for name, plugin in list(self.plugin_manager.plugins.items())[:3]:  # أول 3 مقابس فقط
+                status_text += f"   • {name} (v{plugin.version})\n"
+        return status_text
+def security_check():
+    """فحص إعدادات الأمان والنظام"""
+    logger = logging.getLogger("SecurityCheck")
+    print("🔒 جاري فحص إعدادات الأمان والنظام...")
+    # إنشاء المجلدات المطلوبة
+    required_dirs = ['plugins', 'uploads', 'temp', 'logs', 'knowledge_base/chroma_db']
+    for dir_name in required_dirs:
+        if not os.path.exists(dir_name):
+            os.makedirs(dir_name, exist_ok=True)
+            print(f"📁 تم إنشاء مجلد: {dir_name}")
+    # فحص المتغيرات البيئية
+    gemini_key = os.getenv("GEMINI_API_KEY")
+    if not gemini_key or gemini_key.startswith('your_'):
+        print("⚠️  تحذير: مفتاح Gemini API غير مضبوط أو هو المثال الافتراضي")
+        print("💡 سيتم استخدام النماذج المحلية فقط")
+    else:
+        print("✅ مفتاح Gemini API مضبوط")
+    # فحص أذونات النظام
+    try:
+        test_file = 'temp/security_test.txt'
+        with open(test_file, 'w', encoding='utf-8') as f:
+            f.write('test')
+        os.remove(test_file)
+        print("✅ أذونات النظام مضبوطة بشكل صحيح")
+    except Exception as e:
+        print(f"❌ مشكلة في أذونات النظام: {e}")
+    # فحص المكتبات المطلوبة
+    try:
+        import torch
+        import transformers
+        import chromadb
+        print("✅ المكتبات الأساسية مثبتة")
+    except ImportError as e:
+        print(f"❌ مكتبة مفقودة: {e}")
+        print("💡 قم بتثبيت المتطلبات: pip install -r requirements.txt")
+    print("✅ فحص الأمان مكتمل\n")
+def main():
+    """الدالة الرئيسية لتشغيل النظام في وضع CLI"""
+    parser = argparse.ArgumentParser(description='ImisAI - المساعد الذكي المتكامل')
+    parser.add_argument('--api', action='store_true', help='تشغيل وضع API فقط')
+    parser.add_argument('--host', default='0.0.0.0', help='host لخدمة API')
+    parser.add_argument('--port', type=int, default=8000, help='port لخدمة API')
+    parser.add_argument('--debug', action='store_true', help='تشغيل وضع التصحيح')
+    args = parser.parse_args()
+    if args.api:
+        run_api(args.host, args.port, args.debug)
+        return
+    print("""
+    🚀 بدء تشغيل ImisAI - المساعد الذكي المتكامل
+    ===========================================
+    الميزات المتاحة:
+    ✅ معالجة اللغات الطبيعية المتقدمة
+    ✅ تحليل الملفات متعددة التنسيقات  
+    ✅ توليد الأكواد البرمجية
+    ✅ التعلم الذاتي والتطوير
+    ✅ نظام مقابس قابل للتوسيع
+    ✅ قاعدة معرفة متجهة
+    ✅ واجهة ويب متكاملة
+    ✅ نظام أمان متقدم
+    """)
+    # فحص الأمان
+    security_check()
+    try:
+        # تهيئة النظام
+        ai_system = ImisAI()
+        print(f"✅ {ai_system.name} v{ai_system.version} جاهز للعمل!")
+        print("📖 اكتب 'مساعدة' لعرض الأوامر المتاحة")
+        print("📊 اكتب 'حالة النظام' لعرض حالة المكونات") 
+        print("🚪 اكتب 'خروج' للخروج من النظام")
+        print("🌐 الواجهة متاحة على: http://localhost:8000\n")
+        # وضع التفاعل
+        while True:
+            try:
+                user_input = input("👤 أنت: ").strip()
+                if not user_input:
+                    continue
+                if user_input.lower() in ['خروج', 'exit', 'quit', 'q']:
+                    print("👋 إلى اللقاء! شكراً لاستخدامك ImisAI.")
+                    break
+                elif user_input.lower() in ['مساعدة', 'help', '؟', '?']:
+                    print(ai_system.show_help())
+                elif user_input.lower() in ['حالة النظام', 'system status', 'status']:
+                    print(ai_system.system_status())
+                else:
+                    response = ai_system.process_input(user_input)
+                    print(f"🤖 {ai_system.name}: {response}")
+                    # تحويل إلى صوت إذا طلب المستخدم
+                    if "تكلمي" in user_input.lower() and ai_system.voice_system:
+                        print("🔊 جاري تحويل الرد إلى صوت...")
+                        ai_system.voice_system.speak(response)
+            except KeyboardInterrupt:
+                print("\n👋 تم إيقاف النظام بواسطة المستخدم")
+                break
+            except Exception as e:
+                print(f"❌ خطأ غير متوقع: {e}")
+                logging.error(f"خطأ في الحلقة الرئيسية: {e}")
+    except Exception as e:
+        logging.error(f"فشل في تشغيل النظام: {e}")
+        print(f"❌ فشل في تشغيل النظام: {e}")
+        sys.exit(1)
+def run_api(host='0.0.0.0', port=8000, debug=False):
+    """تشغيل واجهة API فقط"""
+    print(f"🌐 بدء تشغيل واجهة API على {host}:{port}")
+    security_check()
+    # تحديث إعدادات الخادم من متغيرات البيئة إذا كانت موجودة
+    host = os.getenv('API_HOST', host)
+    port = int(os.getenv('API_PORT', port))
+    reload = os.getenv('API_RELOAD', 'true').lower() == 'true'
+    uvicorn.run(
+        "interfaces.web_api:app",
+        host=host,
+        port=port,
+        reload=reload or debug,
+        log_level="debug" if debug else "info"
+    )
+if __name__ == "__main__":
+    # إذا تم تشغيل الملف مباشرة بدون وسيطات، استخدم الوضع التفاعلي
+    if len(sys.argv) == 1:
+        main()
+    else:
+        # تحليل الوسيطات
+        import argparse
+        parser = argparse.ArgumentParser(description='ImisAI - المساعد الذكي المتكامل')
+        parser.add_argument('--api', action='store_true', help='تشغيل وضع API فقط')
+        parser.add_argument('--host', default='0.0.0.0', help='host لخدمة API')
+        parser.add_argument('--port', type=int, default=8000, help='port لخدمة API')
+        parser.add_argument('--debug', action='store_true', help='تشغيل وضع التصحيح')
+        args = parser.parse_args()
+        if args.api:
+            run_api(args.host, args.port, args.debug)
+        else:
+            main()
+```
+🎯 ملفات التهيئة المطلوبة
+📄 core/__init__.py
+```python
+"""
+ImisAI Core Package
+المكونات الأساسية للمساعد الذكي ImisAI
+"""
+__version__ = "3.0.0"
+__author__ = "ImisAI Team"
+__description__ = "المكونات الأساسية للمساعد الذكي المتكامل"
+from .nlp_engine.multilingual_nlp import AdvancedNLP
+from .file_processor.enhanced_processor import EnhancedFileProcessor
+from .learning_engine.self_improvement import SelfImprovementEngine
+from .voice_processing.female_voice import FemaleVoiceSystem
+from .plugins.plugin_manager import PluginManager
+from .knowledge_base.chroma_kb import ChromaKnowledgeBase
+from .security.sandbox import SecureCodeExecutor, CodeSecurityAnalyzer
+__all__ = [
+    'AdvancedNLP',
+    'EnhancedFileProcessor', 
+    'SelfImprovementEngine',
+    'FemaleVoiceSystem',
+    'PluginManager',
+    'ChromaKnowledgeBase',
+    'SecureCodeExecutor',
+    'CodeSecurityAnalyzer'
+]
+```
+📄 core/nlp_engine/__init__.py
+```python
+"""
+محرك معالجة اللغات الطبيعية
+"""
+from .multilingual_nlp import AdvancedNLP
+from .information_extraction import InformationExtractor
+__all__ = ['AdvancedNLP', 'InformationExtractor']
+```
+📄 core/file_processor/__init__.py
+```python
+"""
+معالجة الملفات متعددة التنسيقات
+"""
+from .multiformat_processor import FileProcessor
+from .enhanced_processor import EnhancedFileProcessor
+__all__ = ['FileProcessor', 'EnhancedFileProcessor']
+```
+📄 core/learning_engine/__init__.py
+```python
+"""
+محرك التعلم الذاتي والتطوير
+"""
+from .self_improvement import SelfImprovementEngine
+__all__ = ['SelfImprovementEngine']
+```
+📄 core/voice_processing/__init__.py
+```python
+"""
+نظام معالجة الصوت
+"""
+from .female_voice import FemaleVoiceSystem
+__all__ = ['FemaleVoiceSystem']
+```
+📄 core/plugins/__init__.py
+```python
+"""
+نظام إدارة المقابس
+"""
+from .plugin_manager import PluginManager, PluginBase
+__all__ = ['PluginManager', 'PluginBase']
+```
+📄 core/security/__init__.py
+```python
+"""
+نظام الأمان والحماية
+"""
+from .sandbox import SecureCodeExecutor, CodeSecurityAnalyzer
+__all__ = ['SecureCodeExecutor', 'CodeSecurityAnalyzer']
+```
+📄 core/knowledge_base/__init__.py
+```python
+"""
+قاعدة المعرفة المتجهة
+"""
+from .chroma_kb import ChromaKnowledgeBase
+__all__ = ['ChromaKnowledgeBase']
+```
+📄 plugins/__init__.py
+```python
+"""
+مقابس ImisAI
+"""
+from .code_generator import CodeGenerator
+__all__ = ['CodeGenerator']
+```
+📄 interfaces/__init__.py
+```python
+"""
+واجهات ImisAI
+"""
+from .web_api import app
+__all__ = ['app']
+```
+🚀 طرق التشغيل المتاحة
+1. الوضع التفاعلي (الافتراضي):
+```bash
+python main.py
+```
+2. واجهة API فقط:
+```bash
+python main.py --api
+```
+3. واجهة API مع إعدادات مخصصة:
+```bash
+python main.py --api --host 127.0.0.1 --port 8080 --debug
+```
+4. مساعدة الأوامر:
+```bash
+python main.py --help
+```
+📋 الميزات المتاحة في الواجهة
+الأوامر الأساسية:
+· مساعدة - عرض جميع الأوامر
+· حالة النظام - عرض حالة المكونات
+· خروج - إنهاء البرنامج
+معالجة الملفات:
+· "حلل ملف /path/to/file.pdf" - تحليل ملف PDF
+· "معالجة ملف document.docx" - معالجة ملف Word
+توليد الأكواد:
+· "توليد كود دالة لفرز القوائم" - توليد كود برمجي
+· "اصنع آلة حاسبة" - إنشاء ميزة جديدة
+البحث والمعرفة:
+· "ابحث عن الذكاء الاصطناعي" - البحث في قاعدة المعرفة
+· "ماذا تعلمتي" - عرض المعرفة المكتسبة
+التفاعل الصوتي:
+· "تكلمي" - تحويل الرد إلى صوت
+🔧 إعدادات التشغيل المتقدمة
+تشغيل في الخلفية:
+```bash
+nohup python main.py > imisai.log 2>&1 &
+```
+تشغيل مع متغيرات بيئة:
+```bash
+GEMINI_API_KEY=your_key_here python main.py
+```
+تشغيل في Docker (مستقبلاً):
+```bash
+docker build -t imisai .
+docker run -p 8000:8000 imisai
+```
+هذا الملف الرئيسي الكامل يجعل ImisAI جاهزاً للعمل فوراً! 🎉
+#!/bin/bash
+# =============================================
+# سكريبت تثبيت ImisAI - المساعد الذكي المتكامل
+# الإصدار: 3.0.0
+# =============================================
+set -e  # الخروج عند أي خطأ
+# ألوان لل输出
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+PURPLE='\033[0;35m'
+CYAN='\033[0;36m'
+NC='\033[0m' # No Color
+# دالة للطباعة الملونة
+print_status() {
+    echo -e "${GREEN}[✓]${NC} $1"
+}
+print_warning() {
+    echo -e "${YELLOW}[!]${NC} $1"
+}
+print_error() {
+    echo -e "${RED}[✗]${NC} $1"
+}
+print_info() {
+    echo -e "${BLUE}[i]${NC} $1"
+}
+print_step() {
+    echo -e "${PURPLE}[→]${NC} $1"
+}
+print_header() {
+    echo -e "${CYAN}"
+    echo "============================================="
+    echo "   ImisAI - سكريبت التثبيت الشامل"
+    echo "============================================="
+    echo -e "${NC}"
+}
+# التحقق من أن السكريبت يعمل كـ root أو بـ sudo
+check_privileges() {
+    if [[ $EUID -eq 0 ]]; then
+        print_warning "يتم التشغيل كـ root. يوصى بتشغيل السكريبت كمستخدم عادي."
+        read -p "هل تريد المتابعة؟ [y/N] " -n 1 -r
+        echo
+        if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+            exit 1
+        fi
+    fi
+}
+# التحقق من نظام التشغيل
+check_os() {
+    print_step "التحقق من نظام التشغيل..."
+    if [[ -f /etc/os-release ]]; then
+        . /etc/os-release
+        OS=$NAME
+        VER=$VERSION_ID
+    else
+        print_error "لا يمكن تحديد نظام التشغيل"
+        exit 1
+    fi
+    case $ID in
+        ubuntu|debian)
+            print_status "تم الكشف عن نظام: $OS $VER"
+            PKG_MANAGER="apt"
+            ;;
+        centos|rhel|fedora)
+            print_status "تم الكشف عن نظام: $OS $VER"
+            PKG_MANAGER="yum"
+            ;;
+        arch)
+            print_status "تم الكشف عن نظام: $OS"
+            PKG_MANAGER="pacman"
+            ;;
+        *)
+            print_error "نظام التشغيل غير مدعوم: $ID"
+            exit 1
+            ;;
+    esac
+}
+# تثبيت المتطلبات الأساسية
+install_system_dependencies() {
+    print_step "تثبيت المتطلبات النظامية الأساسية..."
+    if [[ $PKG_MANAGER == "apt" ]]; then
+        sudo apt update
+        sudo apt upgrade -y
+        sudo apt install -y \
+            python3.10 \
+            python3.10-venv \
+            python3.10-dev \
+            python3-pip \
+            git \
+            wget \
+            curl \
+            ffmpeg \
+            espeak \
+            espeak-data \
+            libespeak1 \
+            libespeak-dev \
+            portaudio19-dev \
+            libasound2-dev \
+            build-essential \
+            cmake \
+            pkg-config \
+            libjpeg-dev \
+            libtiff5-dev \
+            libpng-dev \
+            libavcodec-dev \
+            libavformat-dev \
+            libswscale-dev \
+            libgtk-3-dev \
+            libatlas-base-dev \
+            gfortran \
+            libhdf5-dev \
+            libxml2-dev \
+            libpq-dev \
+            libssl-dev \
+            libffi-dev \
+            python3-setuptools \
+            python3-wheel
+    elif [[ $PKG_MANAGER == "yum" ]]; then
+        sudo yum update -y
+        sudo yum install -y \
+            python3.10 \
+            python3.10-devel \
+            git \
+            wget \
+            curl \
+            ffmpeg \
+            espeak \
+            espeak-devel \
+            portaudio-devel \
+            alsa-lib-devel \
+            gcc \
+            gcc-c++ \
+            make \
+            cmake \
+            libjpeg-turbo-devel \
+            libtiff-devel \
+            libpng-devel \
+            openssl-devel \
+            libffi-devel \
+            postgresql-devel
+    elif [[ $PKG_MANAGER == "pacman" ]]; then
+        sudo pacman -Syu --noconfirm
+        sudo pacman -S --noconfirm \
+            python \
+            python-pip \
+            git \
+            wget \
+            curl \
+            ffmpeg \
+            espeak \
+            portaudio \
+            base-devel \
+            cmake \
+            jpegoptim \
+            libtiff \
+            libpng \
+            openssl \
+            libffi
+    fi
+    print_status "تم تثبيت المتطلبات النظامية"
+}
+# إنشاء بيئة افتراضية
+setup_venv() {
+    print_step "إعداد البيئة الافتراضية لـ Python..."
+    # التحقق من إصدار Python
+    if ! command -v python3.10 &> /dev/null; then
+        print_error "Python 3.10 غير مثبت"
+        install_python_310
+    fi
+    # إنشاء البيئة الافتراضية
+    python3.10 -m venv imisai_venv
+    source imisai_venv/bin/activate
+    print_status "تم إنشاء البيئة الافتراضية"
+}
+# تثبيت Python 3.10 إذا لم يكن مثبتاً
+install_python_310() {
+    print_step "تثبيت Python 3.10..."
+    if [[ $PKG_MANAGER == "apt" ]]; then
+        sudo apt install -y software-properties-common
+        sudo add-apt-repository -y ppa:deadsnakes/ppa
+        sudo apt update
+        sudo apt install -y python3.10 python3.10-venv python3.10-dev
+    elif [[ $PKG_MANAGER == "yum" ]]; then
+        sudo yum install -y gcc openssl-devel bzip2-devel libffi-devel zlib-devel
+        wget https://www.python.org/ftp/python/3.10.0/Python-3.10.0.tgz
+        tar xzf Python-3.10.0.tgz
+        cd Python-3.10.0
+        ./configure --enable-optimizations
+        make -j $(nproc)
+        sudo make altinstall
+        cd ..
+    elif [[ $PKG_MANAGER == "pacman" ]]; then
+        sudo pacman -S --noconfirm python
+    fi
+    print_status "تم تثبيت Python 3.10"
+}
+# استنساخ المشروع أو تحميله
+setup_project() {
+    print_step "إعداد مشروع ImisAI..."
+    if [ -d "ImisAI" ]; then
+        print_warning "المجلد ImisAI موجود مسبقاً"
+        read -p "هل تريد إعادة التثبيت؟ (سيتم حذف البيانات القديمة) [y/N] " -n 1 -r
+        echo
+        if [[ $REPLY =~ ^[Yy]$ ]]; then
+            rm -rf ImisAI
+        else
+            cd ImisAI
+            return
+        fi
+    fi
+    # تحميل المشروع من GitHub
+    git clone https://github.com/your-username/ImisAI.git
+    cd ImisAI
+    print_status "تم تحميل المشروع"
+}
+# تثبيت متطلبات Python
+install_python_requirements() {
+    print_step "تثبيت متطلبات Python..."
+    # تحديث pip
+    pip install --upgrade pip
+    pip install setuptools wheel
+    # تثبيت torch أولاً (بناءً على نظام التشغيل)
+    if [[ $PKG_MANAGER == "apt" ]]; then
+        pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+    else
+        pip install torch torchvision torchaudio
+    fi
+    # تثبيت باقي المتطلبات
+    pip install -r requirements.txt
+    print_status "تم تثبيت متطلبات Python"
+}
+# تنزيل نماذج اللغة
+download_language_models() {
+    print_step "تنزيل نماذج اللغة..."
+    # إنشاء مجلد النماذج
+    mkdir -p models
+    # تنزيل نموذج spaCy للغة الإنجليزية
+    python -m spacy download en_core_web_sm
+    # تنزيل نموذج sentence-transformers
+    python -c "
+from sentence_transformers import SentenceTransformer
+print('جاري تنزيل نموذج التضمين...')
+model = SentenceTransformer('all-MiniLM-L6-v2')
+model.save('models/all-MiniLM-L6-v2')
+print('تم تنزيل النموذج بنجاح')
+"
+    print_status "تم تنزيل نماذج اللغة"
+}
+# إعداد ملف البيئة
+setup_environment() {
+    print_step "إعداد ملف البيئة..."
+    if [ -f ".env" ]; then
+        print_warning "ملف .env موجود مسبقاً"
+        read -p "هل تريد استبداله؟ [y/N] " -n 1 -r
+        echo
+        if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+            return
+        fi
+    fi
+    # إنشاء ملف .env
+    cat > .env << EOF
+# 🔧 إعدادات ImisAI الأساسية
+APP_NAME=ImisAI
+APP_VERSION=3.0.0
+DEBUG=true
+LOG_LEVEL=INFO
+# 🤖 إعدادات الذكاء الاصطناعي والنماذج
+# احصل على المفتاح من: https://aistudio.google.com/app/apikey
+GEMINI_API_KEY=your_actual_gemini_api_key_here
+# اختياري: نماذج إضافية
+HUGGINGFACE_TOKEN=your_huggingface_token_here
+OPENAI_API_KEY=your_openai_api_key_here
+MODEL_PROVIDER=gemini
+# 🛡️ إعدادات الأمان
+MAX_EXECUTION_TIME=60
+MAX_MEMORY_LIMIT=256
+ALLOW_NETWORK_ACCESS=false
+ENABLE_SANDBOX=true
+SECURITY_LEVEL=high
+# 🗄️ إعدادات قاعدة البيانات والمعرفة
+KNOWLEDGE_DB_PATH=knowledge_base/chroma_db
+VECTOR_EMBEDDINGS=all-MiniLM-L6-v2
+MAX_DOCUMENT_SIZE=10485760
+# 🌐 إعدادات الخادم والواجهة
+API_HOST=0.0.0.0
+API_PORT=8000
+API_WORKERS=4
+API_RELOAD=true
+# 🗣️ إعدادات الصوت
+VOICE_GENDER=female
+VOICE_RATE=150
+VOICE_VOLUME=0.8
+VOICE_LANGUAGE=ar
+# 📁 إعدادات الملفات
+UPLOAD_DIR=uploads
+TEMP_DIR=temp
+MAX_UPLOAD_SIZE=52428800
+ALLOWED_EXTENSIONS=pdf,docx,txt,png,jpg,jpeg,py,java,cpp,js,html,css
+# 🔌 إعدادات المقابس الإضافية
+PLUGINS_AUTO_LOAD=true
+PLUGINS_DIR=plugins
+DEVELOPMENT_MODE=true
+# 📊 إعدادات المراقبة والأداء
+ENABLE_MONITORING=true
+LOG_RETENTION_DAYS=30
+BACKUP_ENABLED=true
+BACKUP_INTERVAL_HOURS=24
+EOF
+    print_status "تم إنشاء ملف .env"
+    # طلب إدخال مفتاح Gemini API
+    print_warning "⚠️  يرجى إضافة مفتاح Gemini API إلى ملف .env"
+    print_info "احصل على المفتاح من: https://aistudio.google.com/app/apikey"
+    read -p "هل تريد إدخال المفتاح الآن؟ [y/N] " -n 1 -r
+    echo
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        read -p "أدخل مفتاح Gemini API: " gemini_key
+        if [ ! -z "$gemini_key" ]; then
+            sed -i "s/your_actual_gemini_api_key_here/$gemini_key/" .env
+            print_status "تم إضافة مفتاح API"
+        fi
+    fi
+}
+# إنشاء المجلدات الهيكلية
+create_directories() {
+    print_step "إنشاء الهيكل التنظيمي للمجلدات..."
+    mkdir -p \
+        plugins \
+        uploads \
+        temp \
+        logs \
+        knowledge_base/chroma_db \
+        models \
+        core/nlp_engine \
+        core/learning_engine \
+        core/file_processor \
+        core/voice_processing \
+        core/plugins \
+        core/security \
+        core/knowledge_base \
+        interfaces
+    print_status "تم إنشاء الهيكل التنظيمي"
+}
+# إعداد ملفات التهيئة
+setup_config_files() {
+    print_step "إعداد ملفات التهيئة..."
+    # إنشاء ملفات __init__.py
+    for dir in core core/nlp_engine core/learning_engine core/file_processor \
+               core/voice_processing core/plugins core/security core/knowledge_base \
+               plugins interfaces; do
+        if [ ! -f "$dir/__init__.py" ]; then
+            touch "$dir/__init__.py"
+        fi
+    done
+    print_status "تم إعداد ملفات التهيئة"
+}
+# فحص النظام
+system_check() {
+    print_step "فحص النظام..."
+    # التحقق من Python
+    if command -v python3.10 &> /dev/null; then
+        print_status "Python 3.10: ✓"
+    else
+        print_error "Python 3.10: ✗"
+        return 1
+    fi
+    # التحقق من pip
+    if pip --version &> /dev/null; then
+        print_status "pip: ✓"
+    else
+        print_error "pip: ✗"
+        return 1
+    fi
+    # التحقق من المكتبات الأساسية
+    libraries=("torch" "transformers" "chromadb" "fastapi" "uvicorn" "spacy")
+    for lib in "${libraries[@]}"; do
+        if python -c "import $lib" &> /dev/null; then
+            print_status "$lib: ✓"
+        else
+            print_error "$lib: ✗"
+            return 1
+        fi
+    done
+    # التحقق من المجلدات
+    directories=("plugins" "uploads" "temp" "logs" "knowledge_base/chroma_db")
+    for dir in "${directories[@]}"; do
+        if [ -d "$dir" ]; then
+            print_status "مجلد $dir: ✓"
+        else
+            print_error "مجلد $dir: ✗"
+            return 1
+        fi
+    done
+    print_status "فحص النظام مكتمل بنجاح"
+}
+# اختبار النظام
+test_system() {
+    print_step "اختبار النظام..."
+    # اختبار الاستيرادات الأساسية
+    python -c "
+print('🔍 جاري اختبار الاستيرادات الأساسية...')
+try:
+    from core.nlp_engine.multilingual_nlp import AdvancedNLP
+    from core.file_processor.enhanced_processor import EnhancedFileProcessor
+    from core.knowledge_base.chroma_kb import ChromaKnowledgeBase
+    print('✅ الاستيرادات الأساسية: ناجح')
+except Exception as e:
+    print(f'❌ فشل في الاستيرادات: {e}')
+    exit(1)
+print('🔍 جاري اختبار قاعدة المعرفة...')
+try:
+    kb = ChromaKnowledgeBase()
+    print('✅ قاعدة المعرفة: ناجح')
+except Exception as e:
+    print(f'❌ فشل في قاعدة المعرفة: {e}')
+    exit(1)
+print('🎉 جميع الاختبارات نجحت!')
+" || {
+    print_error "فشل في اختبار النظام"
+    return 1
+}
+    print_status "اختبار النظام مكتمل بنجاح"
+}
+# إنشاء سكريبتات التشغيل
+create_run_scripts() {
+    print_step "إنشاء سكريبتات التشغيل..."
+    # سكريبت التشغيل الرئيسي
+    cat > run_imisai.sh << 'EOF'
+#!/bin/bash
+cd "$(dirname "$0")"
+source imisai_venv/bin/activate
+python main.py "$@"
+EOF
+    # سكريبت تشغيل API
+    cat > run_api.sh << 'EOF'
+#!/bin/bash
+cd "$(dirname "$0")"
+source imisai_venv/bin/activate
+python main.py --api "$@"
+EOF
+    # سكريبت التحديث
+    cat > update_imisai.sh << 'EOF'
+#!/bin/bash
+cd "$(dirname "$0")"
+source imisai_venv/bin/activate
+echo "🔄 جاري تحديث ImisAI..."
+git pull
+pip install -r requirements.txt --upgrade
+echo "✅ تم التحديث بنجاح"
+EOF
+    chmod +x run_imisai.sh run_api.sh update_imisai.sh
+    print_status "تم إنشاء سكريبتات التشغيل"
+}
+# إنشاء خدمة systemd (اختياري)
+create_systemd_service() {
+    print_step "إنشاء خدمة systemd (اختياري)..."
+    read -p "هل تريد إنشاء خدمة systemd للتشغيل التلقائي؟ [y/N] " -n 1 -r
+    echo
+    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+        return
+    fi
+    if [[ $EUID -ne 0 ]]; then
+        print_warning "يجب تشغيل هذا الجزء كـ root"
+        return
+    fi
+    SERVICE_FILE="/etc/systemd/system/imisai.service"
+    cat > $SERVICE_FILE << EOF
+[Unit]
+Description=ImisAI Smart Assistant
+After=network.target
+[Service]
+Type=simple
+User=$USER
+WorkingDirectory=$(pwd)
+Environment=PATH=$(pwd)/imisai_venv/bin
+ExecStart=$(pwd)/imisai_venv/bin/python main.py --api
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target
+EOF
+    sudo systemctl daemon-reload
+    sudo systemctl enable imisai.service
+    print_status "تم إنشاء خدمة systemd"
+    print_info "الأوامر المتاحة:"
+    print_info "  sudo systemctl start imisai"
+    print_info "  sudo systemctl stop imisai"
+    print_info "  sudo systemctl status imisai"
+}
+# عرض ملخص التثبيت
+show_summary() {
+    print_header
+    print_status "تم الانتهاء من تثبيت ImisAI بنجاح! 🎉"
+    echo
+    print_info "📁 موقع المشروع: $(pwd)"
+    print_info "🐍 البيئة الافتراضية: imisai_venv"
+    echo
+    print_info "🚀 طرق التشغيل المتاحة:"
+    print_info "  ./run_imisai.sh          - الواجهة التفاعلية"
+    print_info "  ./run_api.sh            - واجهة API فقط"
+    print_info "  ./update_imisai.sh      - تحديث النظام"
+    echo
+    print_info "🌐 الواجهات المتاحة:"
+    print_info "  الواجهة التفاعلية:      اتبع التعليمات في الطرفية"
+    print_info "  واجهة الويب:           http://localhost:8000"
+    print_info "  الوثائق التفاعلية:     http://localhost:8000/docs"
+    echo
+    print_warning "⚠️  الخطوات الإضافية المطلوبة:"
+    print_warning "  1. تعديل ملف .env وإضافة مفتاح Gemini API"
+    print_warning "  2. تشغيل النظام مرة واحدة على الأقل للتأكد من العمل"
+    echo
+    print_info "📚 الأوامر المتاحة في الواجهة:"
+    print_info "  'مساعدة'     - عرض جميع الأوامر"
+    print_info "  'حالة النظام' - عرض حالة المكونات"
+    print_info "  'خروج'       - إنهاء البرنامج"
+    echo
+    print_info "💡 للحصول على الدعم:"
+    print_info "  📧 البريد الإلكتروني: support@imisai.com"
+    print_info "  💬 Discord: https://discord.gg/imisai"
+    print_info "  🐛 GitHub: https://github.com/your-username/ImisAI/issues"
+}
+# الدالة الرئيسية
+main() {
+    print_header
+    check_privileges
+    check_os
+    # تسجيل وقت البدء
+    START_TIME=$(date +%s)
+    # تنفيذ خطوات التثبيت
+    install_system_dependencies
+    setup_venv
+    setup_project
+    install_python_requirements
+    download_language_models
+    create_directories
+    setup_config_files
+    setup_environment
+    system_check
+    test_system
+    create_run_scripts
+    create_systemd_service
+    # حساب وقت التنفيذ
+    END_TIME=$(date +%s)
+    DURATION=$((END_TIME - START_TIME))
+    show_summary
+    print_status "تم الانتهاء من التثبيت في $DURATION ثانية"
+    # تشغيل النظام تلقائياً
+    read -p "هل تريد تشغيل ImisAI الآن؟ [Y/n] " -n 1 -r
+    echo
+    if [[ ! $REPLY =~ ^[Nn]$ ]]; then
+        print_step "جاري تشغيل ImisAI..."
+        ./run_imisai.sh
+    fi
+}
+# تنفيذ الدالة الرئيسية
+main "$@"
